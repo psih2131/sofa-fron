@@ -1,5 +1,11 @@
 <template>
-  <section class="request" id="request">
+  <section
+    class="request"
+    id="request"
+    v-motion
+    :initial="reveal.initial"
+    :visibleOnce="reveal.visibleOnce"
+  >
     <div class="container">
       <form class="request__card" @submit.prevent="openModal('thanks')">
         <h2>Оставить заявку</h2>
@@ -37,6 +43,7 @@
 
 <script setup>
 const { openModal } = useModalStore()
+const reveal = useReveal()
 const form = reactive({
   name: '',
   phone: '',

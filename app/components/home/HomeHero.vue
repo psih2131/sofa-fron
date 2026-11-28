@@ -11,7 +11,12 @@
           <img class="hero__bg" :src="hero1" alt="Дом, в котором хочется жить">
           <div class="hero__content">
             <div class="container">
-              <div class="hero__title-block">
+              <div
+                class="hero__title-block"
+                v-motion
+                :initial="heroTitle.initial"
+                :visibleOnce="heroTitle.visibleOnce"
+              >
                 <h1 class="hero__title">
                   Дом,<span><br></span>
                   в котором хочется жить
@@ -19,7 +24,12 @@
                 <p class="hero__subtitle">Современная мебель для вашего дома</p>
               </div>
 
-              <article class="hero__product">
+              <article
+                class="hero__product"
+                v-motion
+                :initial="heroProduct.initial"
+                :visibleOnce="heroProduct.visibleOnce"
+              >
                 <div class="hero__product-photo">
                   <img :src="wall1" alt="НЕО-2">
                 </div>
@@ -44,7 +54,12 @@
 
               </span>
 
-              <div class="hero__actions">
+              <div
+                class="hero__actions"
+                v-motion
+                :initial="heroActions.initial"
+                :visibleOnce="heroActions.visibleOnce"
+              >
                 <button type="button" class="btn btn--ghost" @click="openModal('request')">Оставить заявку</button>
                 <NuxtLink to="/categories" class="btn btn--beige">
                   В каталог
@@ -59,7 +74,12 @@
           <img class="hero__bg" :src="hero2" alt="Дом, в котором хочется жить">
           <div class="hero__content">
             <div class="container">
-              <div class="hero__title-block">
+              <div
+                class="hero__title-block"
+                v-motion
+                :initial="heroTitle.initial"
+                :visibleOnce="heroTitle.visibleOnce"
+              >
                 <p class="hero__title">
                   Дом,<br>
                   в котором хочется жить
@@ -67,7 +87,12 @@
                 <p class="hero__subtitle">Современная мебель для вашего дома</p>
               </div>
 
-              <article class="hero__product">
+              <article
+                class="hero__product"
+                v-motion
+                :initial="heroProduct.initial"
+                :visibleOnce="heroProduct.visibleOnce"
+              >
                 <div class="hero__product-photo">
                   <img :src="wall2" alt="НЕО-2">
                 </div>
@@ -87,7 +112,12 @@
                 <UiIcon name="pointer" :size="54" />
               </span>
 
-              <div class="hero__actions">
+              <div
+                class="hero__actions"
+                v-motion
+                :initial="heroActions.initial"
+                :visibleOnce="heroActions.visibleOnce"
+              >
                 <button type="button" class="btn btn--ghost" @click="openModal('request')">Оставить заявку</button>
                 <NuxtLink to="/categories" class="btn btn--beige">
                   В каталог
@@ -102,7 +132,12 @@
           <img class="hero__bg" :src="hero3" alt="Дом, в котором хочется жить">
           <div class="hero__content">
             <div class="container">
-              <div class="hero__title-block">
+              <div
+                class="hero__title-block"
+                v-motion
+                :initial="heroTitle.initial"
+                :visibleOnce="heroTitle.visibleOnce"
+              >
                 <p class="hero__title">
                   Дом,<br>
                   в котором хочется жить
@@ -110,7 +145,12 @@
                 <p class="hero__subtitle">Современная мебель для вашего дома</p>
               </div>
 
-              <article class="hero__product">
+              <article
+                class="hero__product"
+                v-motion
+                :initial="heroProduct.initial"
+                :visibleOnce="heroProduct.visibleOnce"
+              >
                 <div class="hero__product-photo">
                   <img :src="wall3" alt="НЕО-2">
                 </div>
@@ -130,7 +170,12 @@
                 <UiIcon name="pointer" :size="54" />
               </span>
 
-              <div class="hero__actions">
+              <div
+                class="hero__actions"
+                v-motion
+                :initial="heroActions.initial"
+                :visibleOnce="heroActions.visibleOnce"
+              >
                 <button type="button" class="btn btn--ghost" @click="openModal('request')">Оставить заявку</button>
                 <NuxtLink to="/categories" class="btn btn--beige">
                   В каталог
@@ -165,6 +210,9 @@ import wall2 from '~/assets/images/wall-2.png'
 import wall3 from '~/assets/images/wall-3.png'
 
 const { openModal } = useModalStore()
+const heroTitle = useReveal(80)
+const heroProduct = useReveal(200)
+const heroActions = useReveal(320)
 const heroRef = ref(null)
 const active = ref(1)
 const label = computed(() => `${String(active.value).padStart(2, '0')}/`)

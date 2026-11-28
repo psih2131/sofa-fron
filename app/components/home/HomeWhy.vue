@@ -1,10 +1,23 @@
 <template>
   <section class="why" id="why">
     <div class="container">
-      <h2 class="sec-title sec-title--center">ПОЧЕМУ ВЫБИРАЮТ НАС</h2>
+      <h2
+        class="sec-title sec-title--center"
+        v-motion
+        :initial="reveal.initial"
+        :visibleOnce="reveal.visibleOnce"
+      >ПОЧЕМУ ВЫБИРАЮТ НАС</h2>
 
       <div class="why__grid">
-        <article v-for="item in items" :key="item.num" class="why__item" :class="{ 'why__item--flip': item.flip }">
+        <article
+          v-for="(item, index) in items"
+          :key="item.num"
+          class="why__item"
+          :class="{ 'why__item--flip': item.flip }"
+          v-motion
+          :initial="itemMotions[index].initial"
+          :visibleOnce="itemMotions[index].visibleOnce"
+        >
           <img v-if="item.image" class="why__photo" :src="item.image" :alt="item.title">
           <div class="why__copy">
             <div>
@@ -68,4 +81,7 @@ const items = [
     flip: true,
   },
 ]
+
+const reveal = useReveal()
+const itemMotions = items.map((_, index) => useReveal(120 + index * 100))
 </script>

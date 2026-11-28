@@ -1,7 +1,12 @@
 <template>
   <section class="ozon" id="ozon">
     <div class="container">
-      <div class="ozon__head">
+      <div
+        class="ozon__head"
+        v-motion
+        :initial="headMotion.initial"
+        :visibleOnce="headMotion.visibleOnce"
+      >
         <h2>МЫ НА OZON</h2>
         <a class="ozon__go ozon__go--desk" href="https://www.ozon.ru" target="_blank" rel="noopener noreferrer">
           Перейти на Ozon
@@ -16,7 +21,15 @@
 
       <div class="ozon__cols">
         <div class="ozon__col">
-          <a class="ozon__card ozon__card--tall" href="https://www.ozon.ru" target="_blank" rel="noopener noreferrer">
+          <a
+            class="ozon__card ozon__card--tall"
+            href="https://www.ozon.ru"
+            target="_blank"
+            rel="noopener noreferrer"
+            v-motion
+            :initial="cardMotions[0].initial"
+            :visibleOnce="cardMotions[0].visibleOnce"
+          >
             <img src="~/assets/images/ozon-1.jpg" alt="Товар на Ozon">
             <span class="ozon__round">
               <svg width="23" height="24" viewBox="0 0 23 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -27,7 +40,15 @@
         </div>
         <div class="ozon__col">
           <p>Любимые товары — в нашем магазине на маркетплейсе.</p>
-          <a class="ozon__card ozon__card--mid" href="https://www.ozon.ru" target="_blank" rel="noopener noreferrer">
+          <a
+            class="ozon__card ozon__card--mid"
+            href="https://www.ozon.ru"
+            target="_blank"
+            rel="noopener noreferrer"
+            v-motion
+            :initial="cardMotions[1].initial"
+            :visibleOnce="cardMotions[1].visibleOnce"
+          >
             <img src="~/assets/images/ozon-2.jpg" alt="Товар на Ozon">
             <span class="ozon__round">
               <svg width="23" height="24" viewBox="0 0 23 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -38,7 +59,15 @@
         </div>
         <div class="ozon__col">
           <p>Мы собрали для вас ассортимент, чтобы вы могли легко найти подходящие товары и оформить заказ в удобное время.</p>
-          <a class="ozon__card ozon__card--short" href="https://www.ozon.ru" target="_blank" rel="noopener noreferrer">
+          <a
+            class="ozon__card ozon__card--short"
+            href="https://www.ozon.ru"
+            target="_blank"
+            rel="noopener noreferrer"
+            v-motion
+            :initial="cardMotions[2].initial"
+            :visibleOnce="cardMotions[2].visibleOnce"
+          >
             <img src="~/assets/images/ozon-3.jpg" alt="Товар на Ozon">
             <span class="ozon__round">
               <svg width="23" height="24" viewBox="0 0 23 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -59,3 +88,8 @@
     </div>
   </section>
 </template>
+
+<script setup>
+const headMotion = useReveal()
+const cardMotions = [0, 1, 2].map(index => useReveal(120 + index * 140))
+</script>

@@ -1,7 +1,12 @@
 <template>
   <section class="cats" id="categories">
     <div class="container">
-      <h2 class="sec-title sec-title--center">КАТЕГОРИИ</h2>
+      <h2
+        class="sec-title sec-title--center"
+        v-motion
+        :initial="titleMotion.initial"
+        :visibleOnce="titleMotion.visibleOnce"
+      >КАТЕГОРИИ</h2>
 
       <ClientOnly>
         <swiper-container
@@ -13,8 +18,14 @@
           speed="500"
           watch-overflow="true"
         >
-          <swiper-slide v-for="item in items" :key="item.title">
-            <NuxtLink class="cat-card" :to="item.to">
+          <swiper-slide v-for="(item, index) in items" :key="item.title">
+            <NuxtLink
+              class="cat-card"
+              :to="item.to"
+              v-motion
+              :initial="cardMotions[index].initial"
+              :visibleOnce="cardMotions[index].visibleOnce"
+            >
               <img :src="item.image" :alt="item.title">
               <span class="cat-card__bar">
                 <span class="cat-card__name">{{ item.title }}</span>
@@ -48,4 +59,6 @@ const items = [
 ]
 
 const catsRef = ref(null)
+const titleMotion = useReveal()
+const cardMotions = items.map((_, index) => useReveal(140 + index * 130))
 </script>

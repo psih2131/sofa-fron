@@ -1,7 +1,12 @@
 <template>
   <section class="about" id="about">
     <div class="container about__grid">
-      <div class="about__copy">
+      <div
+        class="about__copy"
+        v-motion
+        :initial="copyMotion.initial"
+        :visibleOnce="copyMotion.visibleOnce"
+      >
         <div class="about__heading">
           <h2>О НАС</h2>
           <span class="about__line" />
@@ -14,7 +19,12 @@
           <UiIcon name="arrow" :size="32" />
         </NuxtLink>
       </div>
-      <div class="about__photo">
+      <div
+        class="about__photo"
+        v-motion
+        :initial="photoMotion.initial"
+        :visibleOnce="photoMotion.visibleOnce"
+      >
         <img src="~/assets/images/about-home.jpg" alt="Производство мебели Виктория">
       </div>
       <NuxtLink to="/about" class="btn btn--olive about__more about__more--mob">
@@ -24,3 +34,8 @@
     </div>
   </section>
 </template>
+
+<script setup>
+const copyMotion = useReveal()
+const photoMotion = useReveal(160)
+</script>

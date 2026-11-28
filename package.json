@@ -12,6 +12,7 @@
   "dependencies": {
     "@fancyapps/ui": "^6.1.15",
     "@pinia/nuxt": "^1.0.3",
+    "@vueuse/motion": "^3.0.3",
     "nuxt": "^4.6.4",
     "nuxt-swiper": "^2.0.2",
     "pinia": "^4.1.0",

@@ -1,5 +1,11 @@
 <template>
-  <section class="partners" aria-label="Партнёры">
+  <section
+    class="partners"
+    aria-label="Партнёры"
+    v-motion
+    :initial="reveal.initial"
+    :visibleOnce="reveal.visibleOnce"
+  >
     <div class="marquee marquee--partners">
       <div class="marquee__track">
         <img
@@ -28,5 +34,6 @@ const logos = [
   { src: p5, alt: 'Партнёр' },
 ]
 
+const reveal = useReveal()
 const loop = [...logos, ...logos, ...logos, ...logos]
 </script>
