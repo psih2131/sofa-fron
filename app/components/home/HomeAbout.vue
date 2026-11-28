@@ -1,0 +1,26 @@
+<template>
+  <section class="about" id="about">
+    <div class="container about__grid">
+      <div class="about__copy">
+        <div class="about__heading">
+          <h2>О НАС</h2>
+          <span class="about__line" />
+        </div>
+        <p>
+          Мы создаём мебель с 2007 года, объединяя современные технологии, проверенные материалы и внимание к каждой детали. За это время мы помогли обустроить тысячи домов, квартир и офисов по всей России.
+        </p>
+        <NuxtLink to="/about" class="btn btn--olive about__more about__more--desk">
+          Узнать больше
+          <UiIcon name="arrow" :size="32" />
+        </NuxtLink>
+      </div>
+      <div class="about__photo">
+        <img src="~/assets/images/about-home.jpg" alt="Производство мебели Виктория">
+      </div>
+      <NuxtLink to="/about" class="btn btn--olive about__more about__more--mob">
+        Узнать больше
+        <UiIcon name="arrow" :size="32" />
+      </NuxtLink>
+    </div>
+  </section>
+</template>

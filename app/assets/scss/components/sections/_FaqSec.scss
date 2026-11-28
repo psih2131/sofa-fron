@@ -1,0 +1,158 @@
+.faq {
+	padding: 0 0 130px;
+}
+
+.faq__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 50px;
+}
+
+.faq__foot {
+	display: none;
+}
+
+.faq__title {
+	font-size: 57px;
+}
+
+.faq__cols {
+	display: grid;
+	grid-template-columns: 711px 711px;
+	gap: 18px;
+	align-items: start;
+}
+
+.faq__col {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+
+.faq-item {
+	background: $white;
+	border-radius: 14px;
+	overflow: hidden;
+
+	
+}
+
+.faq-item__btn {
+	width: 100%;
+	padding: 20px;
+	border: 0;
+	background: transparent;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	text-align: left;
+	font-family: $mainFont;
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 28px;
+	color: $darkBlue;
+	cursor: pointer;
+}
+
+.faq-item__icon {
+	width: 48px;
+	height: 48px;
+	border-radius: 27px;
+	background: #E7EBFA;
+	color: $darkBlue;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.faq-item--open .faq-item__icon {
+	background: $darkBlue;
+	color: $white;
+	transform: rotate(45deg);
+}
+
+.faq-item__answer {
+	margin: 0;
+	padding: 0 24px 20px;
+	font-size: 16px;
+	line-height: 24px;
+	color: rgba(153, 170, 201, 0.8);
+}
+
+@media only screen and (max-width: 1460px) {
+
+	.faq__title{
+		font-size: 45px;
+	}
+	.faq__head{
+		margin-bottom: 40px;
+	}
+	.faq__cols{
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0;
+	}
+	.faq__col{
+		width: calc(50% - 9px);
+	}
+	.faq-item__btn{
+		padding: 15px 20px;
+	}
+	.faq{
+		padding-bottom: 100px;
+	}
+}
+
+@media only screen and (max-width: 1240px) {
+	.faq-item__btn{
+		font-size: 18px;
+		line-height: 1.2;
+	}
+	.faq-item__icon{
+		width: 45px;
+		height: 45px;
+
+		svg{
+			width: 20px;
+			height: auto;
+		}
+	}
+}
+
+@media only screen and (max-width: 940px) {
+	.faq__col{
+		width: 100%;
+
+		&:first-child{
+			margin-bottom: 20px;
+		}
+	}
+}
+
+@media only screen and (max-width: 760px) {
+	.faq{
+		padding-bottom: 80px;
+	}
+
+	.faq__head-action {
+		display: none;
+		
+	}
+
+	.faq__foot {
+		display: flex;
+		margin-top: 24px;
+		justify-content: center;
+	}
+	.faq__head{
+		margin-bottom: 35px;
+	}
+	.faq__title{
+		text-align: center;
+	}
+}
