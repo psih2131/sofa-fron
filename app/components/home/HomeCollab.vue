@@ -22,7 +22,7 @@
           <p>
             В рамках коллаборации с Домом Макраме рождается отдельная коллекция мебели, созданная вручную. Уникальные изделия объединяют авторский подход, внимание к деталям и эстетику ручной работы, превращая функциональные предметы в особенные акценты интерьера.
           </p>
-          <NuxtLink to="/categories/collab" class="btn btn--olive btn--wide">
+          <NuxtLink to="/categories/collab" class="btn btn--olive">
             Выбрать изделие
             <UiIcon name="arrow" :size="20" />
           </NuxtLink>
@@ -81,13 +81,9 @@
 
       <ClientOnly>
         <swiper-container
-          ref="collabRef"
+          :ref="setupCollab"
           class="collab__slider"
-          slides-per-view="auto"
-          space-between="20"
-          grab-cursor="true"
-          speed="500"
-          watch-overflow="true"
+          init="false"
         >
           <swiper-slide v-for="(item, index) in products" :key="item.title">
             <div
@@ -100,6 +96,7 @@
           </swiper-slide>
         </swiper-container>
       </ClientOnly>
+      <HomeSliderNav pager="collab__pagination" @slide="slideCollab" />
       <HomeSliderLine :slider="collabRef" />
     </div>
   </section>
@@ -111,6 +108,30 @@ import chairBrown from '~/assets/images/colab-2.jpg'
 import chairBoho from '~/assets/images/colab-3.jpg'
 
 const collabRef = ref(null)
+
+function setupCollab(el) {
+  if (!el || el.swiper) return
+  nextTick(() => {
+    if (el.swiper) return
+    Object.assign(el, {
+      slidesPerView: 'auto',
+      spaceBetween: 20,
+      speed: 500,
+      grabCursor: true,
+      watchOverflow: true,
+      pagination: { el: '.collab__pagination', clickable: true },
+    })
+    el.initialize()
+    collabRef.value = el
+  })
+}
+
+function slideCollab(direction) {
+  const swiper = collabRef.value?.swiper
+  if (!swiper) return
+  if (direction < 0) swiper.slidePrev()
+  else swiper.slideNext()
+}
 const copyMotion = useReveal()
 const photoMotion = useReveal(160)
 const perkMotions = [0, 1, 2].map(index => useReveal(200 + index * 120))

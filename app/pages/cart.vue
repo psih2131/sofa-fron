@@ -1,19 +1,53 @@
 <template>
   <div class="cart-page">
     <div class="container">
-      <div class="cart-page__title">
+      <nav
+        class="crumbs"
+        aria-label="Хлебные крошки"
+        v-motion
+        :initial="crumbsMotion.initial"
+        :visibleOnce="crumbsMotion.visibleOnce"
+      >
+        <NuxtLink to="/">Главная /</NuxtLink>
+        <span>Корзина</span>
+      </nav>
+      <div
+        class="cart-page__title"
+        v-motion
+        :initial="titleMotion.initial"
+        :visibleOnce="titleMotion.visibleOnce"
+      >
         <h1>КОРЗИНА</h1>
         <span>({{ count }})</span>
       </div>
 
-      <p v-if="!items.length" class="cart-page__empty">
+      <p
+        v-if="!items.length"
+        class="cart-page__empty"
+        v-motion
+        :initial="emptyMotion.initial"
+        :visibleOnce="emptyMotion.visibleOnce"
+      >
         В корзине пока ничего нет.
         <NuxtLink to="/categories">Перейти в каталог</NuxtLink>
       </p>
 
-      <article v-for="item in items" :key="item.id" class="cart-item">
-        <NuxtLink :to="`/product/${item.slug}`">
+      <article
+        v-for="(item, index) in items"
+        :key="item.id"
+        class="cart-item"
+        v-motion
+        :initial="itemMotions[Math.min(index, itemMotions.length - 1)].initial"
+        :visibleOnce="itemMotions[Math.min(index, itemMotions.length - 1)].visibleOnce"
+      >
+        <NuxtLink :to="`/product/${item.slug}`" class="cart-item__media">
           <img class="cart-item__photo" :src="item.image" :alt="item.title">
+          <span class="cart-item__go" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <path d="M4 11h12" stroke="currentColor" stroke-width="1.4" />
+              <path d="M12 6.5L16.5 11L12 15.5" stroke="currentColor" stroke-width="1.4" />
+            </svg>
+          </span>
         </NuxtLink>
         <div class="cart-item__body">
           <div class="cart-item__top">
@@ -42,11 +76,31 @@
       </article>
 
       <template v-if="items.length">
-        <div class="cart-total">
+        <div
+          class="cart-total"
+          v-motion
+          :initial="totalMotion.initial"
+          :visibleOnce="totalMotion.visibleOnce"
+        >
           <p>ИТОГО:</p>
           <p>{{ formatPrice(total) }}</p>
         </div>
-        <button type="button" class="cart-submit" @click="openModal('request')">Оформить заявку</button>
+        <button
+          type="button"
+          class="cart-submit"
+          v-motion
+          :initial="submitMotion.initial"
+          :visibleOnce="submitMotion.visibleOnce"
+          @click="openModal('order')"
+        >
+          Оформить заявку
+          <span class="cart-submit__arrow" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <path d="M4 11h12" stroke="currentColor" stroke-width="1.4" />
+              <path d="M12 6.5L16.5 11L12 15.5" stroke="currentColor" stroke-width="1.4" />
+            </svg>
+          </span>
+        </button>
       </template>
     </div>
   </div>
@@ -54,6 +108,13 @@
 
 <script setup>
 import { formatPrice } from '~/utils/catalog'
+
+const crumbsMotion = useReveal()
+const titleMotion = useReveal(80)
+const emptyMotion = useReveal(80)
+const itemMotions = Array.from({ length: 8 }, (_, index) => useReveal(100 + index * 80))
+const totalMotion = useReveal(160)
+const submitMotion = useReveal(240)
 
 const { items, count, total, changeQty, remove } = useCart()
 const { openModal } = useModalStore()

@@ -1,14 +1,25 @@
 <template>
   <div class="catalog-page">
     <div class="container">
-      <nav class="crumbs" aria-label="Хлебные крошки">
+      <nav
+        class="crumbs"
+        aria-label="Хлебные крошки"
+        v-motion
+        :initial="crumbsMotion.initial"
+        :visibleOnce="crumbsMotion.visibleOnce"
+      >
         <NuxtLink to="/">Главная /</NuxtLink>
         <NuxtLink to="/categories">Категории /</NuxtLink>
         <span>Каталог</span>
       </nav>
     </div>
 
-    <div class="catalog-page__banner">
+    <div
+      class="catalog-page__banner"
+      v-motion
+      :initial="bannerMotion.initial"
+      :visibleOnce="bannerMotion.visibleOnce"
+    >
       <img :src="headerImage" alt="">
       <div class="catalog-page__banner-title">
         <div class="container">
@@ -19,10 +30,21 @@
 
     <div class="container">
       <div class="catalog-page__layout">
-        <CatalogAside v-model="maxPrice" :current="category.slug" />
+        <CatalogAside
+          v-model="maxPrice"
+          :current="category.slug"
+          v-motion
+          :initial="asideMotion.initial"
+          :visibleOnce="asideMotion.visibleOnce"
+        />
 
         <div class="catalog-page__main">
-          <div class="catalog-page__sort">
+          <div
+            class="catalog-page__sort"
+            v-motion
+            :initial="sortMotion.initial"
+            :visibleOnce="sortMotion.visibleOnce"
+          >
             <span>Сортировать:</span>
             <div ref="sortRoot" class="catalog-sort" :class="{ 'is-open': sortOpen }">
               <button
@@ -68,20 +90,47 @@
 
           <div v-if="pageItems.length" class="catalog-page__grid">
             <ProductCard
-              v-for="item in pageItems"
+              v-for="(item, index) in pageItems"
               :key="item.id"
               :product="item"
               :initially-added="item.id === 1 && page === 1"
+              v-motion
+              :initial="cardMotions[index].initial"
+              :visibleOnce="cardMotions[index].visibleOnce"
             />
           </div>
-          <div v-else class="catalog-page__empty">
+          <div
+            v-else
+            class="catalog-page__empty"
+            v-motion
+            :initial="emptyMotion.initial"
+            :visibleOnce="emptyMotion.visibleOnce"
+          >
             <p class="catalog-page__empty-range">0 — {{ formatPrice(maxPrice) }}</p>
             <h2>В этом диапазоне цен ничего нет</h2>
             <p class="catalog-page__empty-note">Сдвиньте ползунок вправо или верните весь диапазон, чтобы увидеть товары раздела.</p>
             <button type="button" @click="maxPrice = 20000">Сбросить цену</button>
           </div>
 
-          <nav v-if="pageCount > 1" class="pager" aria-label="Страницы каталога">
+          <nav
+            v-if="pageCount > 1"
+            class="pager"
+            aria-label="Страницы каталога"
+            v-motion
+            :initial="pagerMotion.initial"
+            :visibleOnce="pagerMotion.visibleOnce"
+          >
+            <button
+              type="button"
+              class="pager__prev"
+              aria-label="Предыдущая страница"
+              :disabled="page === 1"
+              @click="page -= 1"
+            >
+              <svg width="31" height="15" viewBox="0 0 31 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M0 7.36426L0 8.36426H29.6985V7.36426V6.36426L0 6.36426L0 7.36426ZM30.4056 8.07136C30.7961 7.68084 30.7961 7.04768 30.4056 6.65715L24.0416 0.29319C23.6511 -0.0973344 23.0179 -0.0973344 22.6274 0.29319C22.2369 0.683714 22.2369 1.31688 22.6274 1.7074L28.2843 7.36426L22.6274 13.0211C22.2369 13.4116 22.2369 14.0448 22.6274 14.4353C23.0179 14.8259 23.6511 14.8259 24.0416 14.4353L30.4056 8.07136Z" fill="black"/>
+              </svg>
+            </button>
             <template v-for="n in pageCount" :key="n">
               <span v-if="n > 1" class="pager__slash">/</span>
               <button
@@ -115,6 +164,13 @@
 import { findCategory, formatPrice, products } from '~/utils/catalog'
 import headerImage from '~/assets/images/cat-header.jpg'
 
+const crumbsMotion = useReveal()
+const bannerMotion = useReveal(80)
+const asideMotion = useReveal(140)
+const sortMotion = useReveal(180)
+const emptyMotion = useReveal(200)
+const pagerMotion = useReveal(120)
+
 const route = useRoute()
 const maxPrice = ref(20000)
 const sortAsc = ref(true)
@@ -122,6 +178,7 @@ const sortOpen = ref(false)
 const sortRoot = ref(null)
 const page = ref(1)
 const perPage = 6
+const cardMotions = Array.from({ length: perPage }, (_, index) => useReveal(80 + (index % 2) * 100))
 
 const category = computed(() => {
   return findCategory(route.params.slug) || {

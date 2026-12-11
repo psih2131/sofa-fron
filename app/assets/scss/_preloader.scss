@@ -6,6 +6,7 @@
 	align-items: center;
 	justify-content: center;
 	background: $pageBg;
+	transition: background-color 0.7s ease;
 }
 
 .preloader__scene {
@@ -81,21 +82,41 @@
 	animation: preloader-bar 1.5s ease forwards;
 }
 
-.preloader-leave-active {
-	transition: opacity 0.55s ease;
-
-	.preloader__scene {
-		transition: transform 0.55s ease, opacity 0.55s ease;
-	}
+.preloader__name,
+.preloader__tag,
+.preloader__sofa,
+.preloader__track {
+	transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
-.preloader-leave-to {
-	opacity: 0;
+.preloader.is-closing {
+	pointer-events: none;
+}
 
-	.preloader__scene {
-		opacity: 0;
-		transform: translateY(-18px);
-	}
+.preloader.is-reveal {
+	background-color: transparent;
+}
+
+.preloader.is-closing .preloader__name,
+.preloader.is-closing .preloader__tag,
+.preloader.is-closing .preloader__sofa,
+.preloader.is-closing .preloader__track {
+	opacity: 0;
+	transform: translateY(-12px);
+}
+
+html.is-preloading .header__logo img {
+	opacity: 0;
+}
+
+html.is-preloading.is-logo-swap .header__logo img {
+	opacity: 1;
+	transition: opacity 0.4s ease;
+}
+
+.preloader-leave-active,
+.preloader-leave-to {
+	transition: none;
 }
 
 @keyframes preloader-draw {
@@ -147,7 +168,13 @@
 	}
 
 	.preloader-leave-active,
-	.preloader-leave-active .preloader__scene {
+	.preloader-leave-to,
+	.preloader.is-closing,
+	.preloader.is-closing .preloader__name,
+	.preloader.is-closing .preloader__tag,
+	.preloader.is-closing .preloader__sofa,
+	.preloader.is-closing .preloader__track,
+	html.is-preloading.is-logo-swap .header__logo img {
 		transition: none;
 	}
 

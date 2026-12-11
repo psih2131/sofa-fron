@@ -1,0 +1,146 @@
+.cookie {
+	position: fixed;
+	z-index: 60;
+	left: 0;
+	right: 0;
+	bottom: 24px;
+	width: 1360px;
+	margin-inline: auto;
+}
+
+.cookie__inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px 24px;
+	padding: 18px 22px;
+	border-radius: 10px;
+	background: $pageBg;
+	box-shadow: 0 12px 32px rgba($brown, 0.16), inset 0 0 0 1px rgba($brown, 0.14);
+}
+
+.cookie__copy {
+	min-width: 0;
+	flex: 1;
+}
+
+.cookie__eyebrow {
+	margin: 0 0 8px;
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 1;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: $olive;
+}
+
+.cookie__text {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.4;
+	color: $brown;
+
+	a {
+		color: $olive;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+
+		&:hover {
+			color: $brown;
+			text-decoration: underline;
+		}
+	}
+}
+
+.cookie__actions {
+	display: flex;
+	flex: 0 0 auto;
+	gap: 12px;
+}
+
+.cookie__btn {
+	min-width: 132px;
+	height: 44px;
+	padding: 0 22px;
+	border: 0;
+	border-radius: 10px;
+	font-family: $mainFont;
+	font-size: 15px;
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	cursor: pointer;
+	transition: background 0.2s ease, color 0.2s ease;
+}
+
+.cookie__btn--decline {
+	background: rgba($brown, 0.08);
+	color: $brown;
+
+	&:hover {
+		background: rgba($brown, 0.16);
+	}
+}
+
+.cookie__btn--accept {
+	background: $olive;
+	color: #fff;
+
+	&:hover {
+		background: $brown;
+	}
+}
+
+.cookie-enter-active,
+.cookie-leave-active {
+	transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.cookie-enter-from,
+.cookie-leave-to {
+	opacity: 0;
+	transform: translateY(12px);
+}
+
+@media (max-width: 1400px) {
+	.cookie {
+		width: 1000px;
+	}
+}
+
+@media (max-width: 1050px) {
+	.cookie {
+		width: 760px;
+	}
+}
+
+@media (max-width: 768px) {
+	.cookie {
+		left: 12px;
+		right: 84px;
+		bottom: 12px;
+		width: auto;
+		margin-inline: 0;
+	}
+
+	.cookie__inner {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 16px;
+		padding: 16px;
+	}
+
+	.cookie__actions {
+		flex-direction: column-reverse;
+	}
+
+	.cookie__btn {
+		width: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cookie-enter-active,
+	.cookie-leave-active {
+		transition: none;
+	}
+}

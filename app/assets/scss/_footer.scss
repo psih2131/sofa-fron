@@ -26,7 +26,8 @@
 }
 
 .footer__col--info {
-	width: 250px;
+	width: 310px;
+	flex: 0 0 310px;
 }
 
 .footer__col--contacts {
@@ -66,8 +67,25 @@
 	gap: 10px;
 }
 
+.footer__contacts {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	line-height: 1.45;
+}
+
 .footer__col--info .footer__links {
 	gap: 20px;
+}
+
+.footer__links .footer__note {
+	padding: 12px 14px;
+	border-radius: 8px;
+	background: rgba($pageBg, 0.08);
+	box-shadow: inset 0 0 0 1px rgba($pageBg, 0.16);
+	font-size: 13px;
+	line-height: 1.45;
+	color: rgba($pageBg, 0.82);
 }
 
 @media only screen and (max-width: 1400px) {
@@ -83,11 +101,15 @@
 	}
 
 	.footer__col,
-	.footer__col--info,
 	.footer__col--contacts {
 		width: auto;
 		flex: 1;
 		min-width: 0;
+	}
+
+	.footer__col--info {
+		width: 310px;
+		flex: 0 0 310px;
 	}
 }
 
@@ -118,7 +140,7 @@
 	}
 
 	.footer__logo {
-		width: 120px;
+		width: 88px;
 		flex-basis: auto;
 	}
 
@@ -127,6 +149,7 @@
 	.footer__col--contacts {
 		width: 100%;
 		max-width: none;
+		flex: none;
 		gap: 16px;
 	}
 }

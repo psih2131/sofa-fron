@@ -17,6 +17,7 @@ import pr6 from '~/assets/images/pr-6.jpg'
 const productPhotos = [pr1, pr2, pr3, pr4, pr5, pr6]
 
 export const catalogLinks = [
+  { slug: 'all', label: 'ВСЕ', title: 'Каталог', headline: 'Каталог', image: hero1 },
   { slug: 'novinki', label: 'НОВИНКИ', title: 'Новинки', headline: 'Новинки\nсезона', image: hero1 },
   { slug: 'sale', label: 'РАСПРОДАЖА', title: 'Распродажа', headline: 'Распродажа\nсо склада', image: sale },
   { slug: 'gostinaya', label: 'МЕБЕЛЬ ДЛЯ ГОСТИНОЙ', title: 'Мебель для гостиной', headline: 'Гостиная\nдля тёплого дома', image: cat1 },
@@ -53,8 +54,16 @@ const productDescription = {
 const productSpecs = [
   'Корпус',
   'ЛДСП 16 мм',
+  'Фасад',
+  'ЛДСП 16 мм',
+  'Кромка',
+  'ПВХ 0,4 мм',
+  'Фурнитура',
+  'Шариковые направляющие',
   'Габариты (ВхГхШ)',
-  '520 мм * 530 мм * 330 мм',
+  '520 × 530 × 330 мм',
+  'Вес',
+  '18 кг',
 ]
 
 const gallery = productPhotos
@@ -84,6 +93,7 @@ export const products = [
     name: showcaseProduct.name,
     price: showcaseProduct.price,
     image: pr1,
+    isNew: true,
   },
   ...Array.from({ length: 11 }, (_, index) => ({
     id: index + 2,
@@ -91,6 +101,7 @@ export const products = [
     name: 'Тумба',
     price: 12000,
     oldPrice: index < 2 ? 15000 : undefined,
+    isNew: index < 1 || (index >= 2 && index < 4),
     image: productPhotos[(index + 1) % productPhotos.length],
   })),
 ]

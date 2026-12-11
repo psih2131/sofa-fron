@@ -1,19 +1,45 @@
 <template>
   <div class="categories-page">
     <div class="container">
-      <h1 class="sr-only">Категории</h1>
-      <nav class="crumbs" aria-label="Хлебные крошки">
+      <nav
+        class="crumbs"
+        aria-label="Хлебные крошки"
+        v-motion
+        :initial="crumbsMotion.initial"
+        :visibleOnce="crumbsMotion.visibleOnce"
+      >
         <NuxtLink to="/">Главная /</NuxtLink>
         <span>Категории</span>
       </nav>
+      <div class="categories-page__head">
+        <h1
+          class="categories-page__title"
+          v-motion
+          :initial="titleMotion.initial"
+          :visibleOnce="titleMotion.visibleOnce"
+        >КАТЕГОРИИ</h1>
+        <NuxtLink
+          to="/categories/all"
+          class="btn btn--olive categories-page__all"
+          v-motion
+          :initial="allMotion.initial"
+          :visibleOnce="allMotion.visibleOnce"
+        >
+          Смотреть весь товар
+          <UiIcon name="arrow" :size="18" />
+        </NuxtLink>
+      </div>
 
       <div class="categories-board">
         <div class="categories-row categories-row--living">
           <NuxtLink
-            v-for="item in livingRow"
+            v-for="(item, index) in livingRow"
             :key="item.slug"
             :to="`/categories/${item.slug}`"
             class="cat-tile"
+            v-motion
+            :initial="livingMotions[index].initial"
+            :visibleOnce="livingMotions[index].visibleOnce"
           >
             <img :src="item.image" :alt="item.title">
             <span class="cat-tile__label">
@@ -27,7 +53,13 @@
           </NuxtLink>
         </div>
 
-        <NuxtLink :to="`/categories/${banners[0].slug}`" class="cat-banner">
+        <NuxtLink
+          :to="`/categories/${banners[0].slug}`"
+          class="cat-banner"
+          v-motion
+          :initial="bannerMotions[0].initial"
+          :visibleOnce="bannerMotions[0].visibleOnce"
+        >
           <div class="cat-banner__head">
             <span>{{ banners[0].title }}</span>
             <div class="cat-go-wrap"><span class="cat-go" aria-hidden="true">
@@ -43,11 +75,14 @@
 
         <div class="categories-row categories-row--hall">
           <NuxtLink
-            v-for="item in hallRow"
+            v-for="(item, index) in hallRow"
             :key="item.slug"
             :to="`/categories/${item.slug}`"
             class="cat-tile"
             :class="{ 'cat-tile--top': item.label === 'top' }"
+            v-motion
+            :initial="hallMotions[index].initial"
+            :visibleOnce="hallMotions[index].visibleOnce"
           >
             <img :src="item.image" :alt="item.title">
             <span class="cat-tile__label">
@@ -61,7 +96,13 @@
           </NuxtLink>
         </div>
 
-        <NuxtLink :to="`/categories/${banners[1].slug}`" class="cat-banner cat-banner--olive">
+        <NuxtLink
+          :to="`/categories/${banners[1].slug}`"
+          class="cat-banner cat-banner--olive"
+          v-motion
+          :initial="bannerMotions[1].initial"
+          :visibleOnce="bannerMotions[1].visibleOnce"
+        >
           <div class="cat-banner__head">
             <span>{{ banners[1].title }}</span>
             <div class="cat-go-wrap"><span class="cat-go" aria-hidden="true">
@@ -87,4 +128,14 @@ useHead({ title: 'Категории — Виктория' })
 const livingRow = categoryBoard.filter(item => !item.banner).slice(0, 2)
 const hallRow = categoryBoard.filter(item => !item.banner).slice(2)
 const banners = categoryBoard.filter(item => item.banner)
+
+const crumbsMotion = useReveal()
+const titleMotion = useReveal(80)
+const allMotion = useReveal(160)
+const livingMotions = livingRow.map((_, index) => useReveal(200 + index * 120))
+const bannerMotions = [
+  useReveal(200 + livingRow.length * 120),
+  useReveal(80),
+]
+const hallMotions = hallRow.map((_, index) => useReveal(80 + index * 120))
 </script>

@@ -13,6 +13,14 @@
 	position: relative;
 	width: min(688px, 100%);
 	margin: auto;
+
+	&:has(.modal-request) {
+		width: min(560px, 100%);
+	}
+
+	&:has(.modal-thanks) {
+		width: min(420px, 100%);
+	}
 }
 
 .modal-enter-active,
@@ -50,48 +58,65 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 50px;
+	gap: 10px;
 	width: 100%;
-	min-height: 336px;
-	padding: 80px 49px;
+	padding: 52px 32px 36px;
 	border-radius: 10px;
 	background: #fff;
 	text-align: center;
 
 	h2 {
-		max-width: 421px;
 		margin: 0;
 		font-family: $stolzlFont;
 		font-weight: 400;
-		font-size: 40px;
-		line-height: 1.2;
+		font-size: 24px;
+		line-height: 1.25;
 	}
 
 	p {
-		max-width: 471px;
 		margin: 0;
-		font-size: 24px;
+		font-size: 15px;
 		font-weight: 400;
-		line-height: 1.2;
+		line-height: 1.45;
+		color: $muted;
 	}
 }
 
 .modal-request {
 	width: 100%;
 	margin: 0;
+	padding: 48px 40px 40px;
+
+	h2 {
+		margin: 0 0 24px;
+		font-size: 28px;
+	}
+
+	.request__fields {
+		gap: 14px;
+		margin-bottom: 28px;
+
+		input {
+			height: 48px;
+			padding: 0 16px;
+			border-radius: 10px;
+			font-size: 16px;
+		}
+	}
 
 	fieldset {
-		display: flex;
-		flex-direction: column;
-		gap: 20px;
-		margin: 0 0 40px;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px 20px;
+		margin: 0 0 28px;
 		padding: 0;
 		border: 0;
 
 		legend {
-			margin-bottom: 20px;
+			grid-column: 1 / -1;
+			margin-bottom: 8px;
 			padding: 0;
-			font-size: 20px;
+			font-size: 15px;
 			letter-spacing: 0.04em;
 			color: $muted;
 		}
@@ -101,12 +126,14 @@
 			align-items: center;
 			gap: 10px;
 			color: $muted;
-			font-size: 20px;
+			font-size: 14px;
 			letter-spacing: 0.04em;
 			cursor: pointer;
 
 			.ui-icon {
-				flex: 0 0 30px;
+				flex: 0 0 18px;
+				width: 18px;
+				height: 18px;
 			}
 		}
 
@@ -116,23 +143,60 @@
 			pointer-events: none;
 		}
 	}
+
+	.request__submit {
+		gap: 16px;
+	}
+
+	.btn--dark {
+		width: 100%;
+		height: 50px;
+		padding: 0 16px;
+		font-size: 16px;
+	}
+}
+
+.modal-request.modal-order h2 {
+	margin-bottom: 40px;
+}
+
+.order-table {
+	width: 100%;
+	margin: 0 0 40px;
+	border-collapse: collapse;
+	font-size: 14px;
+	letter-spacing: 0.02em;
+
+	th,
+	td {
+		padding: 8px 10px;
+		border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+		text-align: left;
+		font-weight: 400;
+	}
+
+	th {
+		padding-top: 0;
+		font-size: 12px;
+		letter-spacing: 0.04em;
+		color: $muted;
+	}
+
+	th:nth-child(2),
+	td:nth-child(2),
+	th:nth-child(3),
+	td:nth-child(3) {
+		text-align: right;
+		white-space: nowrap;
+	}
 }
 
 @media only screen and (max-width: 1050px) {
-	.modal-request fieldset label {
-		font-size: 16px;
-	}
-
 	.modal-thanks {
-		gap: 32px;
-		padding: 48px 28px;
+		padding: 48px 28px 32px;
 
 		h2 {
-			font-size: 32px;
-		}
-
-		p {
-			font-size: 20px;
+			font-size: 22px;
 		}
 	}
 }
@@ -147,33 +211,24 @@
 		right: 12px;
 	}
 
-	.modal-request fieldset {
-		margin-bottom: 28px;
+	.modal-request {
+		padding: 32px 20px 28px;
 
-		legend {
-			font-size: 16px;
-		}
-
-		label {
-			font-size: 14px;
-
-			.ui-icon {
-				flex-basis: 20px;
-			}
+		h2 {
+			margin-bottom: 18px;
+			font-size: 24px;
 		}
 	}
 
 	.modal-thanks {
-		gap: 20px;
-		min-height: 0;
-		padding: 28px 16px;
+		padding: 44px 20px 28px;
 
 		h2 {
-			font-size: 26px;
+			font-size: 20px;
 		}
 
 		p {
-			font-size: 16px;
+			font-size: 14px;
 		}
 	}
 }

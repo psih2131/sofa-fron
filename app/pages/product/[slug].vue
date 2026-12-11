@@ -1,7 +1,13 @@
 <template>
   <div v-if="product" class="product-page">
     <div class="container">
-      <nav class="crumbs" aria-label="Хлебные крошки">
+      <nav
+        class="crumbs"
+        aria-label="Хлебные крошки"
+        v-motion
+        :initial="crumbsMotion.initial"
+        :visibleOnce="crumbsMotion.visibleOnce"
+      >
         <NuxtLink to="/">Главная /</NuxtLink>
         <NuxtLink to="/categories">Категории /</NuxtLink>
         <NuxtLink :to="`/categories/${product.categorySlug}`">Каталог /</NuxtLink>
@@ -11,7 +17,12 @@
       </nav>
 
       <div class="product-page__top">
-        <div class="product-gallery">
+        <div
+          class="product-gallery"
+          v-motion
+          :initial="galleryMotion.initial"
+          :visibleOnce="galleryMotion.visibleOnce"
+        >
           <div class="product-gallery__frame">
             <img class="product-gallery__fallback" :src="product.images[active] || product.images[0]" :alt="product.title">
             <ClientOnly>
@@ -91,7 +102,12 @@
           </div>
         </div>
 
-        <div class="product-info">
+        <div
+          class="product-info"
+          v-motion
+          :initial="infoMotion.initial"
+          :visibleOnce="infoMotion.visibleOnce"
+        >
           <div class="product-info__top">
             <div class="product-info__heading">
               <h1>{{ product.title }}</h1>
@@ -138,9 +154,12 @@
               </ul>
               <p>{{ product.description.outro }}</p>
             </div>
-            <div v-else class="product-tabs__panel" role="tabpanel">
-              <p v-for="line in product.specs" :key="line">{{ line }}</p>
-            </div>
+            <dl v-else class="product-specs" role="tabpanel">
+              <div v-for="row in specRows" :key="row.label" class="product-specs__row">
+                <dt>{{ row.label }}</dt>
+                <dd>{{ row.value }}</dd>
+              </div>
+            </dl>
           </div>
 
           <div class="product-info__bottom">
@@ -158,27 +177,50 @@
               />
             </div>
 
-            <button type="button" class="product-cart" @click="add({ ...product, color: product.colors[color] })">В корзину</button>
+            <button type="button" class="product-cart" @click="add({ ...product, color: product.colors[color] })">
+              В корзину
+              <UiIcon name="cart" :size="22" />
+            </button>
           </div>
         </div>
       </div>
 
-      <section class="product-also">
+      <section
+        class="product-also"
+        v-motion
+        :initial="alsoMotion.initial"
+        :visibleOnce="alsoMotion.visibleOnce"
+      >
         <div class="product-also__head">
           <h2>Также вам может понравиться</h2>
           <i />
         </div>
-        <ClientOnly>
-          <swiper-container
-            :ref="setupAlso"
-            class="product-also__slider"
-            init="false"
-          >
-            <swiper-slide v-for="item in relatedProducts" :key="item.slug">
-              <AlsoCard :product="item" />
-            </swiper-slide>
-          </swiper-container>
-        </ClientOnly>
+        <div class="product-also__slider-wrap">
+          <ClientOnly>
+            <swiper-container
+              :ref="setupAlso"
+              class="product-also__slider"
+              init="false"
+            >
+              <swiper-slide v-for="(item, index) in alsoSlides" :key="`${item.slug}-${index}`">
+                <ProductCard :product="item" />
+              </swiper-slide>
+            </swiper-container>
+          </ClientOnly>
+          <div class="product-also__nav">
+            <button type="button" class="product-also__arrow product-also__arrow--prev" aria-label="Предыдущие товары" @click="slideAlso(-1)">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M7 4.5L12.5 10L7 15.5" stroke="currentColor" stroke-width="1.4" />
+              </svg>
+            </button>
+            <div class="product-also__pagination"></div>
+            <button type="button" class="product-also__arrow product-also__arrow--next" aria-label="Следующие товары" @click="slideAlso(1)">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M7 4.5L12.5 10L7 15.5" stroke="currentColor" stroke-width="1.4" />
+              </svg>
+            </button>
+          </div>
+        </div>
         <HomeSliderLine :slider="alsoRef" />
       </section>
     </div>
@@ -193,19 +235,33 @@
 <script setup>
 import { findProduct, formatPrice, relatedProducts } from '~/utils/catalog'
 
+const crumbsMotion = useReveal()
+const galleryMotion = useReveal(100)
+const infoMotion = useReveal(220)
+const alsoMotion = useReveal(80)
+
 const route = useRoute()
 const { add } = useCart()
 const galleryRef = ref(null)
 const thumbsRef = ref(null)
 const alsoRef = ref(null)
+const alsoSlides = relatedProducts
 const active = ref(0)
 const thumbsAtStart = ref(true)
 const thumbsAtEnd = ref(false)
-const tab = ref('description')
+const tab = ref('specs')
 const qty = ref(1)
 const color = ref(0)
 
 const product = computed(() => findProduct(String(route.params.slug)))
+
+const specRows = computed(() => {
+  const lines = product.value?.specs ?? []
+  const rows = []
+  for (let i = 0; i < lines.length; i += 2)
+    rows.push({ label: lines[i], value: lines[i + 1] ?? '' })
+  return rows
+})
 
 useHead({
   title: computed(() => product.value ? `${product.value.title} — Виктория` : 'Товар — Виктория'),
@@ -289,14 +345,23 @@ function bindGallery() {
 }
 
 function setupAlso(el) {
-  if (!el) return
-  if (!el.swiper) {
+  if (!el || el.swiper)
+    return
+  alsoRef.value = el
+  nextTick(() => {
+    if (el.swiper)
+      return
     Object.assign(el, {
       slidesPerView: 2,
       spaceBetween: 12,
       speed: 500,
       grabCursor: true,
-      watchOverflow: true,
+      loop: true,
+      watchOverflow: false,
+      pagination: {
+        el: '.product-also__pagination',
+        clickable: true,
+      },
       breakpoints: {
         769: { slidesPerView: 2, spaceBetween: 20 },
         1051: { slidesPerView: 3, spaceBetween: 20 },
@@ -304,8 +369,17 @@ function setupAlso(el) {
       },
     })
     el.initialize()
-  }
-  alsoRef.value = el
+  })
+}
+
+function slideAlso(direction) {
+  const swiper = alsoRef.value?.swiper
+  if (!swiper)
+    return
+  if (direction < 0)
+    swiper.slidePrev()
+  else
+    swiper.slideNext()
 }
 
 onMounted(bindGallery)
@@ -317,7 +391,7 @@ onBeforeUnmount(async () => {
 
 watch(() => route.params.slug, async () => {
   active.value = 0
-  tab.value = 'description'
+  tab.value = 'specs'
   qty.value = 1
   color.value = 0
   await nextTick()

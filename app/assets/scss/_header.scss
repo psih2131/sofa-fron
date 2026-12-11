@@ -431,6 +431,13 @@
 		line-height: 1.2;
 	}
 
+	.header__menu-nav a.is-current {
+		font-weight: 600;
+		color: $olive;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
 	.header__menu .header__contact {
 		display: inline-flex;
 	}
@@ -489,6 +496,14 @@
 		width: 22px;
 		height: 22px;
 	}
+
+	.header__menu-list {
+		gap: 14px;
+	}
+
+	.header__menu-nav a {
+		font-size: 16px;
+	}
 }
 
 .app-wrapper--ink {
@@ -506,6 +521,10 @@
 	.header__icon,
 	.header__menu-nav a {
 		color: $pageBg;
+	}
+
+	.header__menu-nav a.is-current {
+		color: #fff;
 	}
 
 	.header__nav-item:first-child a {
@@ -538,9 +557,5 @@
 
 	.header--open .header__burger {
 		color: $ink;
-	}
-
-	.header__logo img {
-		filter: brightness(0) invert(1);
 	}
 }

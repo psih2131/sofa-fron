@@ -8,6 +8,8 @@
     <Modals />
     <Preloader />
     <PageLoader />
+    <SocialWidget />
+    <CookieConsent />
   </div>
 </template>
 

@@ -1,6 +1,10 @@
 <template>
   <article class="product-card">
     <NuxtLink :to="`/product/${product.slug}`" class="product-card__photo">
+      <span v-if="product.isNew || product.oldPrice" class="product-card__badges">
+        <span v-if="product.isNew" class="product-card__badge product-card__badge--new">New</span>
+        <span v-if="product.oldPrice" class="product-card__badge product-card__badge--sale">Sale</span>
+      </span>
       <img :src="product.image" :alt="product.name">
       <span class="product-card__go" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none">

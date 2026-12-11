@@ -8,6 +8,7 @@
           </svg>
         </button>
         <ModalRequest v-if="modalName === 'request'" />
+        <ModalOrder v-if="modalName === 'order'" />
         <ModalContact v-if="modalName === 'contact'" />
         <ModalThanks v-if="modalName === 'thanks'" />
       </div>
@@ -17,6 +18,7 @@
 
 <script setup>
 import ModalRequest from './ModalRequest.vue'
+import ModalOrder from './ModalOrder.vue'
 import ModalContact from './ModalContact.vue'
 import ModalThanks from './ModalThanks.vue'
 

@@ -5,7 +5,7 @@
         ref="heroRef"
         class="hero__slider"
         loop="true"
-        speed="700"
+        speed="1400"
       >
         <swiper-slide>
           <img class="hero__bg" :src="hero1" alt="Дом, в котором хочется жить">
@@ -21,7 +21,7 @@
                   Дом,<span><br></span>
                   в котором хочется жить
                 </h1>
-                <p class="hero__subtitle">Современная мебель для вашего дома</p>
+                <p class="hero__subtitle">Современная мебель для гостиной, спальни и прихожей. Собираем её на своём производстве и следим за каждой деталью — от материала до готового изделия.</p>
               </div>
 
               <article
@@ -46,12 +46,7 @@
               </article>
 
               <span class="hero__pointer" aria-hidden="true">
-                <svg width="55" height="58" viewBox="0 0 55 58" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="17" cy="41" r="16.5" stroke="white"/>
-                <circle cx="17" cy="41" r="10" fill="white"/>
-                <line x1="54.3536" y1="0.353553" x2="27.3536" y2="27.3536" stroke="white"/>
-                </svg>
-
+                <UiIcon name="pointer" :size="54" />
               </span>
 
               <div
@@ -71,7 +66,7 @@
         </swiper-slide>
 
         <swiper-slide>
-          <img class="hero__bg" :src="hero2" alt="Дом, в котором хочется жить">
+          <img class="hero__bg" :src="hero2" alt="Место, где можно выдохнуть">
           <div class="hero__content">
             <div class="container">
               <div
@@ -81,10 +76,10 @@
                 :visibleOnce="heroTitle.visibleOnce"
               >
                 <p class="hero__title">
-                  Дом,<br>
-                  в котором хочется жить
+                  Место,<span><br></span>
+                  где можно выдохнуть
                 </p>
-                <p class="hero__subtitle">Современная мебель для вашего дома</p>
+                <p class="hero__subtitle">Ваш личный уголок комфорта, где можно расслабиться, отвлечься от суеты и восстановить силы. Спокойные формы, тёплые оттенки и мебель, которая остаётся удобной каждый день.</p>
               </div>
 
               <article
@@ -129,20 +124,20 @@
         </swiper-slide>
 
         <swiper-slide>
-          <img class="hero__bg" :src="hero3" alt="Дом, в котором хочется жить">
+          <img class="hero__bg" :src="hero3" alt="Коллаборация Виктория и Дом Макраме">
           <div class="hero__content">
             <div class="container">
               <div
-                class="hero__title-block"
+                class="hero__title-block hero__title-block--wide"
                 v-motion
                 :initial="heroTitle.initial"
                 :visibleOnce="heroTitle.visibleOnce"
               >
                 <p class="hero__title">
-                  Дом,<br>
-                  в котором хочется жить
+                  Коллаборация<br>
+                  Виктория & Дом Макраме
                 </p>
-                <p class="hero__subtitle">Современная мебель для вашего дома</p>
+                <p class="hero__subtitle">Особую коллекция мебели ручной работы, где авторский дизайн становится частью уникального интерьера.</p>
               </div>
 
               <article
@@ -188,10 +183,31 @@
       </swiper-container>
     </ClientOnly>
 
+    <button
+      type="button"
+      class="hero__hit hero__hit--prev"
+      aria-label="Предыдущий слайд"
+      @pointerdown="onHitDown"
+      @pointerup="onHitUp($event, -1)"
+    ></button>
+    <button
+      type="button"
+      class="hero__hit hero__hit--next"
+      aria-label="Следующий слайд"
+      @pointerdown="onHitDown"
+      @pointerup="onHitUp($event, 1)"
+    ></button>
+
     <div class="hero__ui">
       <div class="container">
         <button type="button" class="hero__counter" @click="nextSlide" aria-label="Следующий слайд">
-          <span>{{ label }}</span>
+          <span class="hero__count">{{ currentLabel }}<span class="hero__count-total">/{{ totalLabel }}</span></span>
+          <span class="hero__timer" :key="timerKey" aria-hidden="true">
+            <svg viewBox="0 0 44 44">
+              <circle class="hero__timer-track" cx="22" cy="22" r="18" />
+              <circle class="hero__timer-progress" cx="22" cy="22" r="18" @animationend="onTimerEnd" />
+            </svg>
+          </span>
           <svg width="101" height="15" viewBox="0 0 101 15" fill="none" aria-hidden="true">
             <path d="M0 7.36401L-8.74228e-08 8.36401L100 8.36402L100 7.36402L100 6.36402L8.74228e-08 6.36401L0 7.36401ZM100.707 8.07113C101.098 7.68061 101.098 7.04744 100.707 6.65692L94.3431 0.292954C93.9526 -0.0975703 93.3195 -0.0975704 92.9289 0.292954C92.5384 0.683478 92.5384 1.31664 92.9289 1.70717L98.5858 7.36402L92.9289 13.0209C92.5384 13.4114 92.5384 14.0446 92.9289 14.4351C93.3195 14.8256 93.9526 14.8256 94.3431 14.4351L100.707 8.07113Z" fill="white" />
           </svg>
@@ -215,9 +231,44 @@ const heroProduct = useReveal(200)
 const heroActions = useReveal(320)
 const heroRef = ref(null)
 const active = ref(1)
-const label = computed(() => `${String(active.value).padStart(2, '0')}/`)
+const timerKey = ref(0)
+const slideCount = 3
+const currentLabel = computed(() => String(active.value).padStart(2, '0'))
+const totalLabel = String(slideCount).padStart(2, '0')
+let timerAlive = true
 
 const nextSlide = () => heroRef.value?.swiper?.slideNext()
+const prevSlide = () => heroRef.value?.swiper?.slidePrev()
+const press = { x: 0, y: 0 }
+
+function onHitDown(event) {
+  press.x = event.clientX
+  press.y = event.clientY
+  event.currentTarget.setPointerCapture(event.pointerId)
+}
+
+function onHitUp(event, side) {
+  const dx = event.clientX - press.x
+  const dy = event.clientY - press.y
+  if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+    if (side < 0) prevSlide()
+    else nextSlide()
+    return
+  }
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+    if (dx < 0) nextSlide()
+    else prevSlide()
+  }
+}
+
+function onTimerEnd(event) {
+  if (!timerAlive || event.target !== event.currentTarget) return
+  if (!heroRef.value?.swiper) {
+    timerKey.value += 1
+    return
+  }
+  nextSlide()
+}
 
 onMounted(() => {
   let tries = 0
@@ -228,9 +279,16 @@ onMounted(() => {
       return
     }
     instance.on('slideChange', () => {
-      active.value = instance.realIndex + 1
+      const next = instance.realIndex + 1
+      if (next === active.value) return
+      active.value = next
+      timerKey.value += 1
     })
   }
   bind()
+})
+
+onBeforeUnmount(() => {
+  timerAlive = false
 })
 </script>

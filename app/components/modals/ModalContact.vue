@@ -12,7 +12,7 @@
       <legend>Как с Вами связаться?</legend>
       <label v-for="option in options" :key="option.value">
         <input v-model="form.contact" type="radio" name="contact-method" :value="option.value">
-        <UiIcon name="check" :size="30" :checked="form.contact === option.value" />
+        <UiIcon name="check" :size="21" :checked="form.contact === option.value" />
         <span>{{ option.label }}</span>
       </label>
     </fieldset>
