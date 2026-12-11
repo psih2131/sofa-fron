@@ -100,6 +100,12 @@ function onPageScroll() {
 
   const currentY = window.scrollY
 
+  if (currentY < 10) {
+    hidden.value = false
+    lastScrollY = currentY
+    return
+  }
+
   if (currentY > lastScrollY) {
     hidden.value = true
   } else if (currentY < lastScrollY) {
