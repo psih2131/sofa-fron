@@ -10,10 +10,8 @@
       >
         <NuxtLink to="/">Главная /</NuxtLink>
         <NuxtLink to="/categories">Категории /</NuxtLink>
-        <NuxtLink :to="`/categories/${product.categorySlug}`">Каталог /</NuxtLink>
-        <NuxtLink :to="`/categories/${product.categorySlug}`">{{ product.categoryTitle }} /</NuxtLink>
-        <span class="is-muted">{{ product.type }} /</span>
-        <span>{{ product.shortName }}</span>
+        <NuxtLink v-if="product.categorySlug" :to="`/categories/${product.categorySlug}`">{{ product.categoryTitle }} /</NuxtLink>
+        <span>{{ product.title }}</span>
       </nav>
 
       <div class="product-page__top">
@@ -146,24 +144,22 @@
               </button>
             </div>
 
-            <div v-if="tab === 'description'" class="product-tabs__panel" role="tabpanel">
-              <p>{{ product.description.lead }}</p>
-              <p>{{ product.description.advantagesTitle }}</p>
-              <ul>
-                <li v-for="item in product.description.advantages" :key="item">{{ item }}</li>
-              </ul>
-              <p>{{ product.description.outro }}</p>
-            </div>
+            <div
+              v-if="tab === 'description'"
+              class="product-tabs__panel"
+              role="tabpanel"
+              v-html="product.description"
+            />
             <dl v-else class="product-specs" role="tabpanel">
-              <div v-for="row in specRows" :key="row.label" class="product-specs__row">
-                <dt>{{ row.label }}</dt>
+              <div v-for="row in product.specs" :key="row.id" class="product-specs__row">
+                <dt>{{ row.name }}</dt>
                 <dd>{{ row.value }}</dd>
               </div>
             </dl>
           </div>
 
           <div class="product-info__bottom">
-            <div class="product-colors" role="listbox" aria-label="Цвет">
+            <div v-if="product.colors.length" class="product-colors" role="listbox" aria-label="Цвет">
               <button
                 v-for="(swatch, index) in product.colors"
                 :key="swatch"
@@ -177,16 +173,27 @@
               />
             </div>
 
-            <button type="button" class="product-cart" @click="add({ ...product, color: product.colors[color] })">
-              В корзину
-              <UiIcon name="cart" :size="22" />
+            <button
+              type="button"
+              class="product-cart"
+              :class="{ 'is-added': inCart }"
+              :aria-pressed="inCart"
+              @click="putInCart"
+            >
+              {{ inCart ? 'Добавлено' : 'В корзину' }}
+              <svg v-if="inCart" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12.5L9.2 17L19 7" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+              <UiIcon v-else name="cart" :size="22" />
             </button>
           </div>
         </div>
       </div>
 
       <section
+        v-if="alsoSlides.length"
         class="product-also"
+        :data-count="alsoSlides.length"
         v-motion
         :initial="alsoMotion.initial"
         :visibleOnce="alsoMotion.visibleOnce"
@@ -225,15 +232,13 @@
       </section>
     </div>
   </div>
-  <div v-else class="product-page">
-    <div class="container">
-      <p class="product-tabs__panel">Товар не найден.</p>
-    </div>
-  </div>
 </template>
 
 <script setup>
-import { findProduct, formatPrice, relatedProducts } from '~/utils/catalog'
+import { marked } from 'marked'
+import { formatPrice } from '~/utils/catalog'
+
+definePageMeta({ key: route => route.fullPath })
 
 const crumbsMotion = useReveal()
 const galleryMotion = useReveal(100)
@@ -241,11 +246,10 @@ const infoMotion = useReveal(220)
 const alsoMotion = useReveal(80)
 
 const route = useRoute()
-const { add } = useCart()
+const { add, has } = useCart()
 const galleryRef = ref(null)
 const thumbsRef = ref(null)
 const alsoRef = ref(null)
-const alsoSlides = relatedProducts
 const active = ref(0)
 const thumbsAtStart = ref(true)
 const thumbsAtEnd = ref(false)
@@ -253,22 +257,78 @@ const tab = ref('specs')
 const qty = ref(1)
 const color = ref(0)
 
-const product = computed(() => findProduct(String(route.params.slug)))
+const slug = String(route.params.slug || '')
+const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
 
-const specRows = computed(() => {
-  const lines = product.value?.specs ?? []
-  const rows = []
-  for (let i = 0; i < lines.length; i += 2)
-    rows.push({ label: lines[i], value: lines[i + 1] ?? '' })
-  return rows
+const { data } = await useFetch(siteUrl ? `${siteUrl}/api/products` : null, {
+  key: `product-${slug}`,
+  query: {
+    'filters[slug][$eq]': slug,
+    'populate[gallery_photo]': true,
+    'populate[small_image_for_cart]': true,
+    'populate[characteristic_item]': true,
+    'populate[colors_list]': true,
+    'populate[products_categories]': true,
+    'populate[recomends_products][populate][0]': 'small_image_for_cart',
+  },
 })
 
-useHead({
-  title: computed(() => product.value ? `${product.value.title} — Виктория` : 'Товар — Виктория'),
-})
+const raw = Array.isArray(data.value?.data) ? data.value.data[0] : null
+if (!raw)
+  throw createError({ statusCode: 404, statusMessage: 'Товар не найден' })
+
+function mediaUrl(media) {
+  const url = media?.url
+  if (!url)
+    return ''
+  return url.startsWith('http') ? url : `${siteUrl}${url}`
+}
+
+const monthAgo = new Date()
+monthAgo.setMonth(monthAgo.getMonth() - 1)
+const gallery = raw.gallery_photo?.length ? raw.gallery_photo : [raw.small_image_for_cart]
+const category = raw.products_categories?.[0] || null
+
+const product = {
+  id: raw.documentId || raw.id,
+  slug: raw.slug,
+  title: raw.title,
+  sku: raw.article,
+  price: raw.current_price_rub,
+  oldPrice: raw.old_price_rub || null,
+  image: mediaUrl(raw.small_image_for_cart),
+  images: gallery.map(mediaUrl).filter(Boolean),
+  colors: (raw.colors_list || []).map(item => item.color_code).filter(Boolean),
+  specs: raw.characteristic_item || [],
+  description: raw.description ? marked.parse(raw.description, { async: false, gfm: true, breaks: true }) : '',
+  categorySlug: category?.slug || '',
+  categoryTitle: category?.title || '',
+}
+
+const inCart = computed(() => has(product))
+
+const alsoSlides = (raw.recomends_products || []).map(item => ({
+  id: item.documentId || item.id,
+  slug: item.slug,
+  name: item.title,
+  price: item.current_price_rub,
+  oldPrice: item.old_price_rub || null,
+  isNew: Boolean(item.publishedAt) && new Date(item.publishedAt) >= monthAgo,
+  image: mediaUrl(item.small_image_for_cart),
+}))
 
 function changeQty(delta) {
   qty.value = Math.max(1, qty.value + delta)
+}
+
+function putInCart() {
+  add({
+    id: product.id,
+    slug: product.slug,
+    title: product.title,
+    price: product.price,
+    qty: qty.value,
+  })
 }
 
 function goTo(index) {
@@ -299,10 +359,11 @@ async function loadFancybox() {
 }
 
 async function openGallery() {
-  if (!product.value) return
+  if (!product.images.length)
+    return
   const Fancybox = await loadFancybox()
   Fancybox.show(
-    product.value.images.map(src => ({ src })),
+    product.images.map(src => ({ src })),
     { startIndex: active.value },
   )
 }
@@ -387,14 +448,5 @@ onMounted(bindGallery)
 onBeforeUnmount(async () => {
   const Fancybox = await loadFancybox()
   Fancybox.close(true)
-})
-
-watch(() => route.params.slug, async () => {
-  active.value = 0
-  tab.value = 'specs'
-  qty.value = 1
-  color.value = 0
-  await nextTick()
-  bindGallery()
 })
 </script>

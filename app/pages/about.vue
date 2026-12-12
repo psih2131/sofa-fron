@@ -60,7 +60,3 @@
     </div>
   </div>
 </template>
-
-<script setup>
-useHead({ title: 'О нас — Виктория' })
-</script>

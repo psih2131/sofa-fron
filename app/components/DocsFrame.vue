@@ -11,18 +11,17 @@
         <aside class="docs-nav">
           <p>Документы</p>
           <NuxtLink
-            v-for="item in documents"
-            :key="item.slug"
+            v-for="item in items"
+            :key="item.documentId || item.slug"
             :to="`/documents/${item.slug}`"
             :class="{ 'is-active': item.slug === current }"
           >
-            {{ item.title }}
+            {{ item.nav_title || item.page_title }}
           </NuxtLink>
         </aside>
 
         <article class="docs-sheet">
           <h1>{{ title }}</h1>
-          <p class="docs-sheet__meta">Мебельная фабрика «Виктория» · редакция от 27 ноября 2026</p>
           <slot />
         </article>
       </div>
@@ -31,16 +30,18 @@
 </template>
 
 <script setup>
-import { documents } from '~/utils/documents'
-
 defineProps({
   title: {
     type: String,
-    required: true,
+    default: '',
   },
   current: {
     type: String,
-    required: true,
+    default: '',
+  },
+  items: {
+    type: Array,
+    default: () => [],
   },
 })
 </script>

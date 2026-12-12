@@ -160,9 +160,39 @@
 	margin-bottom: 40px;
 }
 
+.order-pager {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 16px;
+	margin: 0 0 28px;
+	font-size: 14px;
+	letter-spacing: 0.04em;
+
+	button {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: $ink;
+		font: inherit;
+		letter-spacing: inherit;
+
+		&:disabled {
+			opacity: 0.35;
+		}
+	}
+}
+
+.order-error {
+	margin: 0 0 16px;
+	color: #8c2f2f;
+	font-size: 14px;
+	letter-spacing: 0.02em;
+}
+
 .order-table {
 	width: 100%;
-	margin: 0 0 40px;
+	margin: 0 0 16px;
 	border-collapse: collapse;
 	font-size: 14px;
 	letter-spacing: 0.02em;

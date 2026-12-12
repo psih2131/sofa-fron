@@ -18,42 +18,39 @@
         :visibleOnce="titleMotion.visibleOnce"
       >ГДЕ КУПИТЬ</h1>
       <article
-        v-for="(place, index) in dealers"
-        :key="`${place.city}-${index}`"
+        v-for="(place, index) in offices"
+        :key="place.id"
         class="dealer"
         v-motion
         :initial="dealerMotions[index].initial"
         :visibleOnce="dealerMotions[index].visibleOnce"
       >
-        <h2>{{ place.city }}</h2>
-        <p v-if="place.info" v-html="linkify(place.info)" />
+        <h2>{{ place.title }}</h2>
+        <div v-if="place.text" class="dealer__text" v-html="place.text" />
       </article>
     </div>
   </div>
 </template>
 
 <script setup>
-import { dealers } from '~/utils/dealers'
+import { marked } from 'marked'
 
-useHead({ title: 'Где купить — Виктория' })
+const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
+const { data } = await useFetch(siteUrl ? `${siteUrl}/api/where-buy` : null, {
+  key: 'where-buy',
+  query: { populate: 'offices_list' },
+})
+
+const list = data.value?.data?.offices_list
+const offices = (Array.isArray(list) ? list : [])
+  .filter(item => item?.title || item?.text)
+  .map(item => ({
+    id: item.id,
+    title: item.title || '',
+    text: item.text ? marked.parse(item.text, { async: false, gfm: true, breaks: true }) : '',
+  }))
 
 const crumbsMotion = useReveal()
 const titleMotion = useReveal(80)
-const dealerMotions = dealers.map((_, index) => useReveal(index < 6 ? 120 + index * 70 : 40))
-
-function linkify(text) {
-  const escaped = text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-
-  return escaped.replace(
-    /https?:\/\/[^\s<]+|www\.[^\s<]+|vk\.com\/[^\s<]+|[a-zа-яё0-9.-]+\.рф/gi,
-    (match) => {
-      const clean = match.replace(/\s+/g, '')
-      const href = clean.startsWith('http') ? clean : `https://${clean}`
-      return `<a href="${href}" target="_blank" rel="noopener noreferrer">${match}</a>`
-    },
-  )
-}
+const dealerMotions = offices.map((_, index) => useReveal(index < 6 ? 120 + index * 70 : 40))
 </script>

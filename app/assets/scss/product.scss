@@ -400,6 +400,12 @@
 			transform: translateX(0);
 		}
 	}
+
+	&.is-added {
+		gap: 10px;
+		background: transparent;
+		color: $brown;
+	}
 }
 
 .product-also {
@@ -441,6 +447,23 @@
 
 .product-also__pagination {
 	display: none;
+}
+
+.product-also[data-count='1'] .product-also__arrow,
+.product-also[data-count='2'] .product-also__arrow {
+	display: none;
+}
+
+@media (min-width: 1051px) {
+	.product-also[data-count='3'] .product-also__arrow {
+		display: none;
+	}
+}
+
+@media (min-width: 1401px) {
+	.product-also[data-count='4'] .product-also__arrow {
+		display: none;
+	}
 }
 
 .product-also__arrow {

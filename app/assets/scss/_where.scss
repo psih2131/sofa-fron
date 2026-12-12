@@ -30,10 +30,13 @@
 		letter-spacing: inherit;
 	}
 
-	p {
+	.dealer__text {
 		flex: 0 0 818px;
 		width: 818px;
-		white-space: pre-line;
+
+		p {
+			margin: 0;
+		}
 	}
 
 	a {
@@ -49,7 +52,7 @@
 		gap: 8px;
 
 		h2,
-		p {
+		.dealer__text {
 			flex: none;
 			max-width: none;
 			width: 100%;

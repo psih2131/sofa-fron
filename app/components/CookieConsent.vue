@@ -3,13 +3,8 @@
     <aside v-if="visible" class="cookie" role="region" aria-label="Согласие на cookie">
       <div class="cookie__inner">
         <div class="cookie__copy">
-          <p class="cookie__eyebrow">Конфиденциальность</p>
-          <p class="cookie__text">
-            Мы используем <NuxtLink to="/documents/cookies">cookies</NuxtLink>
-            и обрабатываем персональные данные, чтобы сайт работал корректно и заявки доходили до нас.
-            Продолжая пользоваться сайтом, вы соглашаетесь с
-            <NuxtLink to="/documents/privacy">политикой конфиденциальности</NuxtLink>.
-          </p>
+          <p v-if="title" class="cookie__eyebrow">{{ title }}</p>
+          <div v-if="text" class="cookie__text" v-html="text" />
         </div>
         <div class="cookie__actions">
           <button type="button" class="cookie__btn cookie__btn--decline" @click="dismiss">Отклонить</button>
@@ -21,6 +16,19 @@
 </template>
 
 <script setup>
+import { marked } from 'marked'
+
+const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
+const { data } = await useFetch(siteUrl ? `${siteUrl}/api/cookie-widget` : null, {
+  key: 'cookie-widget',
+})
+
+const widget = data.value?.data || null
+const title = widget?.title || ''
+const text = widget?.text
+  ? marked.parse(widget.text, { async: false, gfm: true, breaks: true })
+  : ''
+
 const visible = ref(false)
 const storageKey = 'cookie-consent'
 
@@ -30,7 +38,7 @@ function dismiss() {
 }
 
 onMounted(() => {
-  if (sessionStorage.getItem(storageKey) !== '1')
+  if ((title || text) && sessionStorage.getItem(storageKey) !== '1')
     visible.value = true
 })
 </script>

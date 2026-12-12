@@ -17,8 +17,10 @@
       </label>
     </fieldset>
 
+    <p v-if="errorText" class="order-error">{{ errorText }}</p>
+
     <div class="request__submit">
-      <button type="submit" class="btn btn--dark">Свяжитесь со мной</button>
+      <button type="submit" class="btn btn--dark" :disabled="pending">Свяжитесь со мной</button>
       <label class="request__consent">
         <input v-model="form.consent" type="checkbox" required>
         <UiIcon name="check" :size="20" :checked="form.consent" />
@@ -29,24 +31,5 @@
 </template>
 
 <script setup>
-const { openModal } = useModalStore()
-
-const form = reactive({
-  name: '',
-  phone: '',
-  email: '',
-  contact: 'call',
-  consent: true,
-})
-
-const options = [
-  { value: 'call', label: 'Позвоните мне' },
-  { value: 'telegram', label: 'Telegram' },
-  { value: 'whatsapp', label: 'WhatsApp' },
-  { value: 'max', label: 'MAX' },
-]
-
-function submit() {
-  openModal('thanks')
-}
+const { form, options, pending, errorText, submit } = useRequestForm()
 </script>

@@ -1,53 +1,71 @@
-import sale from '~/assets/images/sale.jpg'
-import cat1 from '~/assets/images/cat-1.jpg'
+const STORAGE_KEY = 'cart'
 
 export function useCart() {
-  const items = useState('cart-items', () => [
-    {
-      id: 'klassik-1',
-      slug: 'klassik',
-      title: 'КЛАССИК ТУМБА',
-      price: 3750,
-      qty: 1,
-      image: sale,
-      color: '#C9B59A',
-    },
-    {
-      id: 'klassik-2',
-      slug: 'klassik',
-      title: 'КЛАССИК ТУМБА',
-      price: 3750,
-      qty: 1,
-      image: cat1,
-      color: '#6B5344',
-    },
-  ])
+  const items = useState('cart', () => [])
+  const loaded = useState('cart-loaded', () => false)
 
   const count = computed(() => items.value.length)
+  const total = computed(() => items.value.reduce((sum, item) => sum + Number(item.total || 0), 0))
 
-  const total = computed(() => items.value.reduce((sum, item) => sum + item.price * item.qty, 0))
-
-  function changeQty(id, delta) {
-    const item = items.value.find(entry => entry.id === id)
-    if (!item) return
-    item.qty = Math.max(1, item.qty + delta)
+  function read() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      const list = raw ? JSON.parse(raw) : []
+      return Array.isArray(list) ? list : []
+    }
+    catch {
+      return []
+    }
   }
 
-  function remove(id) {
-    items.value = items.value.filter(entry => entry.id !== id)
+  function save(list) {
+    items.value = list
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list))
+  }
+
+  function has(product) {
+    const id = product?.id
+    const slug = product?.slug
+    return items.value.some(item => (id && item.id === id) || (slug && item.slug === slug))
   }
 
   function add(product) {
-    items.value.push({
-      id: `${product.slug}-${Date.now()}`,
-      slug: product.slug,
-      title: product.title,
-      price: product.price,
-      qty: 1,
-      image: product.images?.[0] || product.image,
-      color: product.color || '#C9B59A',
-    })
+    if (!product?.slug || has(product))
+      return
+    const price = Number(product.price) || 0
+    const qty = Math.max(1, Number(product.qty) || 1)
+    save([
+      ...items.value,
+      {
+        id: product.id || product.slug,
+        slug: product.slug,
+        title: product.title || product.name || '',
+        qty,
+        price,
+        total: price * qty,
+      },
+    ])
   }
 
-  return { items, count, total, changeQty, remove, add }
+  function changeQty(slug, delta) {
+    save(items.value.map((item) => {
+      if (item.slug !== slug)
+        return item
+      const qty = Math.max(1, item.qty + delta)
+      return { ...item, qty, total: item.price * qty }
+    }))
+  }
+
+  function remove(slug) {
+    save(items.value.filter(item => item.slug !== slug))
+  }
+
+  onMounted(() => {
+    if (loaded.value)
+      return
+    loaded.value = true
+    items.value = read()
+  })
+
+  return { items, count, total, has, add, changeQty, remove }
 }
