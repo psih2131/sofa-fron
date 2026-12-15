@@ -38,7 +38,10 @@ import { marked } from 'marked'
 const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
 const { data } = await useFetch(siteUrl ? `${siteUrl}/api/where-buy` : null, {
   key: 'where-buy',
-  query: { populate: 'offices_list' },
+  query: {
+    'populate[offices_list]': true,
+    'populate[Seo][populate]': '*',
+  },
 })
 
 const list = data.value?.data?.offices_list
@@ -53,4 +56,41 @@ const offices = (Array.isArray(list) ? list : [])
 const crumbsMotion = useReveal()
 const titleMotion = useReveal(80)
 const dealerMotions = offices.map((_, index) => useReveal(index < 6 ? 120 + index * 70 : 40))
+
+const seo = data.value?.data?.Seo || null
+
+function seoMedia(media) {
+  const url = media?.url
+  if (!url)
+    return undefined
+  return url.startsWith('http') ? url : `${siteUrl}${url}`
+}
+
+useSeoMeta({
+  title: seo?.seo_title || undefined,
+  description: seo?.seo_description || undefined,
+  keywords: seo?.seo_keywords || undefined,
+  robots: seo?.robots || undefined,
+  ogTitle: seo?.og_title || undefined,
+  ogDescription: seo?.og_description || undefined,
+  ogImage: seoMedia(seo?.og_image),
+  ogImageAlt: seo?.og_image_alt || undefined,
+  ogType: seo?.og_type || undefined,
+  ogUrl: seo?.og_url || undefined,
+  twitterCard: seo?.twitter_card || undefined,
+  twitterTitle: seo?.twitter_title || undefined,
+  twitterDescription: seo?.twitter_description || undefined,
+  twitterImage: seoMedia(seo?.twitter_image),
+})
+
+useHead(() => {
+  if (!seo)
+    return {}
+  const link = seo.canonical_url ? [{ rel: 'canonical', href: seo.canonical_url }] : []
+  const structured = seo.structured_data
+  const script = structured
+    ? [{ type: 'application/ld+json', innerHTML: typeof structured === 'string' ? structured : JSON.stringify(structured) }]
+    : []
+  return { link, script }
+})
 </script>

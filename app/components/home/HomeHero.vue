@@ -1,14 +1,14 @@
 <template>
-  <section class="hero" id="top">
+  <section v-if="slides.length" class="hero" id="top">
     <ClientOnly>
       <swiper-container
         ref="heroRef"
         class="hero__slider"
-        loop="true"
+        :loop="slides.length > 1 ? 'true' : 'false'"
         speed="1400"
       >
-        <swiper-slide>
-          <img class="hero__bg" :src="hero1" alt="Дом, в котором хочется жить">
+        <swiper-slide v-for="(slide, index) in slides" :key="`${slide.alt}-${index}`">
+          <img v-if="slide.image" class="hero__bg" :src="slide.image" :alt="slide.alt">
           <div class="hero__content">
             <div class="container">
               <div
@@ -17,153 +17,45 @@
                 :initial="heroTitle.initial"
                 :visibleOnce="heroTitle.visibleOnce"
               >
-                <h1 class="hero__title">
-                  Дом,<span><br></span>
-                  в котором хочется жить
-                </h1>
-                <p class="hero__subtitle">Современная мебель для гостиной, спальни и прихожей. Собираем её на своём производстве и следим за каждой деталью — от материала до готового изделия.</p>
+                <component
+                  :is="index === 0 ? 'h1' : 'p'"
+                  v-if="slide.title"
+                  class="hero__title"
+                  v-html="slide.title"
+                />
+                <p v-if="slide.subtitle" class="hero__subtitle">{{ slide.subtitle }}</p>
               </div>
 
               <article
+                v-if="slide.product"
                 class="hero__product"
                 v-motion
                 :initial="heroProduct.initial"
                 :visibleOnce="heroProduct.visibleOnce"
               >
-                <div class="hero__product-photo">
-                  <img :src="wall1" alt="НЕО-2">
+                <div v-if="slide.product.image" class="hero__product-photo">
+                  <img :src="slide.product.image" :alt="slide.product.name">
                 </div>
                 <div class="hero__product-info">
                   <div>
-                    <p class="hero__product-name">НЕО-2</p>
-                    <p class="hero__product-type">стенка</p>
+                    <p v-if="slide.product.name" class="hero__product-name">{{ slide.product.name }}</p>
+                    <p v-if="slide.product.type" class="hero__product-type">{{ slide.product.type }}</p>
                   </div>
-                  <NuxtLink to="/categories/gostinaya" class="hero__more">
+                  <NuxtLink v-if="slide.product.to" :to="slide.product.to" class="hero__more">
                     подробнее
-                    <UiIcon name="arrow" :size="20" />
+                    <svg width="21" height="8" viewBox="0 0 21 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M0 3.68164V4.18164H20V3.68164V3.18164H0V3.68164ZM20.3536 4.03519C20.5488 3.83993 20.5488 3.52335 20.3536 3.32809L17.1716 0.146107C16.9763 -0.0491555 16.6597 -0.0491555 16.4645 0.146107C16.2692 0.341369 16.2692 0.657951 16.4645 0.853214L19.2929 3.68164L16.4645 6.51007C16.2692 6.70533 16.2692 7.02191 16.4645 7.21717C16.6597 7.41244 16.9763 7.41244 17.1716 7.21717L20.3536 4.03519Z" fill="white"/>
+                    </svg>
                   </NuxtLink>
                 </div>
+                <span class="hero__pointer" aria-hidden="true">
+                  <svg width="55" height="58" viewBox="0 0 55 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="17" cy="41" r="16.5" stroke="white"/>
+                    <circle cx="17" cy="41" r="10" fill="white"/>
+                    <line x1="54.3536" y1="0.353553" x2="27.3536" y2="27.3536" stroke="white"/>
+                  </svg>
+                </span>
               </article>
-
-              <span class="hero__pointer" aria-hidden="true">
-                <UiIcon name="pointer" :size="54" />
-              </span>
-
-              <div
-                class="hero__actions"
-                v-motion
-                :initial="heroActions.initial"
-                :visibleOnce="heroActions.visibleOnce"
-              >
-                <button type="button" class="btn btn--ghost" @click="openModal('request')">Оставить заявку</button>
-                <NuxtLink to="/categories" class="btn btn--beige">
-                  В каталог
-                  <UiIcon name="arrow" :size="20" />
-                </NuxtLink>
-              </div>
-            </div>
-          </div>
-        </swiper-slide>
-
-        <swiper-slide>
-          <img class="hero__bg" :src="hero2" alt="Место, где можно выдохнуть">
-          <div class="hero__content">
-            <div class="container">
-              <div
-                class="hero__title-block"
-                v-motion
-                :initial="heroTitle.initial"
-                :visibleOnce="heroTitle.visibleOnce"
-              >
-                <p class="hero__title">
-                  Место,<span><br></span>
-                  где можно выдохнуть
-                </p>
-                <p class="hero__subtitle">Ваш личный уголок комфорта, где можно расслабиться, отвлечься от суеты и восстановить силы. Спокойные формы, тёплые оттенки и мебель, которая остаётся удобной каждый день.</p>
-              </div>
-
-              <article
-                class="hero__product"
-                v-motion
-                :initial="heroProduct.initial"
-                :visibleOnce="heroProduct.visibleOnce"
-              >
-                <div class="hero__product-photo">
-                  <img :src="wall2" alt="НЕО-2">
-                </div>
-                <div class="hero__product-info">
-                  <div>
-                    <p class="hero__product-name">НЕО-2</p>
-                    <p class="hero__product-type">стенка</p>
-                  </div>
-                  <NuxtLink to="/categories/gostinaya" class="hero__more">
-                    подробнее
-                    <UiIcon name="arrow" :size="20" />
-                  </NuxtLink>
-                </div>
-              </article>
-
-              <span class="hero__pointer" aria-hidden="true">
-                <UiIcon name="pointer" :size="54" />
-              </span>
-
-              <div
-                class="hero__actions"
-                v-motion
-                :initial="heroActions.initial"
-                :visibleOnce="heroActions.visibleOnce"
-              >
-                <button type="button" class="btn btn--ghost" @click="openModal('request')">Оставить заявку</button>
-                <NuxtLink to="/categories" class="btn btn--beige">
-                  В каталог
-                  <UiIcon name="arrow" :size="20" />
-                </NuxtLink>
-              </div>
-            </div>
-          </div>
-        </swiper-slide>
-
-        <swiper-slide>
-          <img class="hero__bg" :src="hero3" alt="Коллаборация Виктория и Дом Макраме">
-          <div class="hero__content">
-            <div class="container">
-              <div
-                class="hero__title-block hero__title-block--wide"
-                v-motion
-                :initial="heroTitle.initial"
-                :visibleOnce="heroTitle.visibleOnce"
-              >
-                <p class="hero__title">
-                  Коллаборация<br>
-                  Виктория & Дом Макраме
-                </p>
-                <p class="hero__subtitle">Особую коллекция мебели ручной работы, где авторский дизайн становится частью уникального интерьера.</p>
-              </div>
-
-              <article
-                class="hero__product"
-                v-motion
-                :initial="heroProduct.initial"
-                :visibleOnce="heroProduct.visibleOnce"
-              >
-                <div class="hero__product-photo">
-                  <img :src="wall3" alt="НЕО-2">
-                </div>
-                <div class="hero__product-info">
-                  <div>
-                    <p class="hero__product-name">НЕО-2</p>
-                    <p class="hero__product-type">стенка</p>
-                  </div>
-                  <NuxtLink to="/categories/gostinaya" class="hero__more">
-                    подробнее
-                    <UiIcon name="arrow" :size="20" />
-                  </NuxtLink>
-                </div>
-              </article>
-
-              <span class="hero__pointer" aria-hidden="true">
-                <UiIcon name="pointer" :size="54" />
-              </span>
 
               <div
                 class="hero__actions"
@@ -184,6 +76,7 @@
     </ClientOnly>
 
     <button
+      v-if="slides.length > 1"
       type="button"
       class="hero__hit hero__hit--prev"
       aria-label="Предыдущий слайд"
@@ -191,6 +84,7 @@
       @pointerup="onHitUp($event, -1)"
     ></button>
     <button
+      v-if="slides.length > 1"
       type="button"
       class="hero__hit hero__hit--next"
       aria-label="Следующий слайд"
@@ -198,7 +92,7 @@
       @pointerup="onHitUp($event, 1)"
     ></button>
 
-    <div class="hero__ui">
+    <div v-if="slides.length > 1" class="hero__ui">
       <div class="container">
         <button type="button" class="hero__counter" @click="nextSlide" aria-label="Следующий слайд">
           <span class="hero__count">{{ currentLabel }}<span class="hero__count-total">/{{ totalLabel }}</span></span>
@@ -218,12 +112,12 @@
 </template>
 
 <script setup>
-import hero1 from '~/assets/images/hero-1.jpg'
-import hero2 from '~/assets/images/hero-2.jpg'
-import hero3 from '~/assets/images/hero-3.jpg'
-import wall1 from '~/assets/images/wall-1.png'
-import wall2 from '~/assets/images/wall-2.png'
-import wall3 from '~/assets/images/wall-3.png'
+const props = defineProps({
+  slides: {
+    type: Array,
+    default: () => [],
+  },
+})
 
 const { openModal } = useModalStore()
 const heroTitle = useReveal(80)
@@ -232,9 +126,8 @@ const heroActions = useReveal(320)
 const heroRef = ref(null)
 const active = ref(1)
 const timerKey = ref(0)
-const slideCount = 3
 const currentLabel = computed(() => String(active.value).padStart(2, '0'))
-const totalLabel = String(slideCount).padStart(2, '0')
+const totalLabel = computed(() => String(props.slides.length).padStart(2, '0'))
 let timerAlive = true
 
 const nextSlide = () => heroRef.value?.swiper?.slideNext()
@@ -263,7 +156,7 @@ function onHitUp(event, side) {
 
 function onTimerEnd(event) {
   if (!timerAlive || event.target !== event.currentTarget) return
-  if (!heroRef.value?.swiper) {
+  if (!heroRef.value?.swiper || props.slides.length < 2) {
     timerKey.value += 1
     return
   }

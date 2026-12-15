@@ -172,4 +172,34 @@ for (let offset = 0; offset < categories.length; offset += 6) {
 const crumbsMotion = useReveal()
 const titleMotion = useReveal(80)
 const allMotion = useReveal(160)
+
+useSeoMeta({
+  title: 'Категории мебели — мебельная фабрика Виктория',
+  description: 'Категории корпусной мебели фабрики Виктория: гостиная, спальня, прихожая и другие комнаты.',
+  keywords: 'категории мебели, мебель для дома, фабрика Виктория',
+  robots: 'index, follow',
+  ogTitle: 'Категории мебели — мебельная фабрика Виктория',
+  ogDescription: 'Категории корпусной мебели фабрики Виктория: гостиная, спальня, прихожая и другие комнаты.',
+  ogImage: 'https://www.vic-mebel.ru/share/categories.jpg',
+  ogImageAlt: 'Категории мебели Виктория',
+  ogType: 'website',
+  ogUrl: 'https://www.vic-mebel.ru/categories',
+  twitterCard: 'summary_large_image',
+  twitterTitle: 'Категории мебели — мебельная фабрика Виктория',
+  twitterDescription: 'Категории корпусной мебели фабрики Виктория: гостиная, спальня, прихожая и другие комнаты.',
+  twitterImage: 'https://www.vic-mebel.ru/share/categories.jpg',
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: 'https://www.vic-mebel.ru/categories' }],
+  script: [{
+    type: 'application/ld+json',
+    innerHTML: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'Категории',
+      url: 'https://www.vic-mebel.ru/categories',
+    }),
+  }],
+})
 </script>

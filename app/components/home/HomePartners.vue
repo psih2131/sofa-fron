@@ -1,5 +1,6 @@
 <template>
   <section
+    v-if="logos.length"
     class="partners"
     aria-label="Партнёры"
     v-motion
@@ -20,20 +21,13 @@
 </template>
 
 <script setup>
-import p1 from '~/assets/images/partner-1.png'
-import p2 from '~/assets/images/partner-2.png'
-import p3 from '~/assets/images/partner-3.png'
-import p4 from '~/assets/images/partner-4.png'
-import p5 from '~/assets/images/partner-5.png'
-
-const logos = [
-  { src: p1, alt: 'Партнёр' },
-  { src: p2, alt: 'Партнёр' },
-  { src: p3, alt: 'Партнёр' },
-  { src: p4, alt: 'Партнёр' },
-  { src: p5, alt: 'Партнёр' },
-]
+const props = defineProps({
+  logos: {
+    type: Array,
+    default: () => [],
+  },
+})
 
 const reveal = useReveal()
-const loop = [...logos, ...logos, ...logos, ...logos]
+const loop = [...props.logos, ...props.logos, ...props.logos, ...props.logos]
 </script>

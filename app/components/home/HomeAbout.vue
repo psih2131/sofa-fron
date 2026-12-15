@@ -1,5 +1,5 @@
 <template>
-  <section class="about" id="about">
+  <section v-if="title || text || image" class="about" id="about">
     <div class="container about__grid">
       <div
         class="about__copy"
@@ -7,28 +7,24 @@
         :initial="copyMotion.initial"
         :visibleOnce="copyMotion.visibleOnce"
       >
-        <div class="about__heading">
-          <h2>О НАС</h2>
+        <div v-if="title" class="about__heading">
+          <h2>{{ title }}</h2>
           <span class="about__line" />
         </div>
-        <p>
-          Мы создаём мебель с 2007 года, объединяя современные технологии, проверенные материалы и внимание к каждой детали. За это время мы помогли обустроить тысячи домов, квартир и офисов по всей России.
-        </p>
-        <p>
-          На собственном производстве следим за каждым этапом: от выбора материалов и фурнитуры до сборки и упаковки. В каталоге больше ста моделей для гостиной, спальни, кухни и других комнат. Делаем мебель, которая остаётся удобной и выглядит аккуратно каждый день.
-        </p>
+        <div v-if="text" class="about__text" v-html="text" />
         <NuxtLink to="/about" class="btn btn--olive about__more about__more--desk">
           Узнать больше
           <UiIcon name="arrow" :size="32" />
         </NuxtLink>
       </div>
       <div
+        v-if="image"
         class="about__photo"
         v-motion
         :initial="photoMotion.initial"
         :visibleOnce="photoMotion.visibleOnce"
       >
-        <img src="~/assets/images/about-home.jpg" alt="Производство мебели Виктория">
+        <img :src="image" :alt="title">
       </div>
       <NuxtLink to="/about" class="btn btn--olive about__more about__more--mob">
         Узнать больше
@@ -39,6 +35,21 @@
 </template>
 
 <script setup>
+defineProps({
+  title: {
+    type: String,
+    default: '',
+  },
+  text: {
+    type: String,
+    default: '',
+  },
+  image: {
+    type: String,
+    default: '',
+  },
+})
+
 const copyMotion = useReveal()
 const photoMotion = useReveal(160)
 </script>

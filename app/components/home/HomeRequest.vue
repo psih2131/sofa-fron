@@ -2,6 +2,7 @@
   <section
     class="request"
     id="request"
+    :style="background ? { backgroundImage: `url(${JSON.stringify(background)})` } : null"
     v-motion
     :initial="reveal.initial"
     :visibleOnce="reveal.visibleOnce"
@@ -44,6 +45,13 @@
 </template>
 
 <script setup>
+defineProps({
+  background: {
+    type: String,
+    default: '',
+  },
+})
+
 const reveal = useReveal()
 const { form, options, pending, errorText, submit } = useRequestForm()
 </script>

@@ -489,7 +489,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 10px;
+	gap: 8px;
 	width: 100%;
 	margin-top: 10px;
 	padding: 10px;
@@ -499,8 +499,16 @@
 	color: $pageBg;
 	font-size: 16px;
 	font-weight: 500;
+	line-height: 1.2;
 	letter-spacing: 0.04em;
+	white-space: nowrap;
 	transition: background 0.2s ease, color 0.2s ease;
+
+	svg {
+		flex-shrink: 0;
+		width: 1em;
+		height: 1em;
+	}
 
 	&:hover {
 		background: transparent;
@@ -514,6 +522,18 @@
 		&:hover {
 			background: $brown;
 			color: $pageBg;
+		}
+	}
+
+	&.is-out {
+		border-color: #c4beb4;
+		background: #c4beb4;
+		color: #fff;
+		cursor: default;
+
+		&:hover {
+			background: #c4beb4;
+			color: #fff;
 		}
 	}
 }

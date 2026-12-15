@@ -54,7 +54,7 @@
                 aria-haspopup="listbox"
                 @click="sortOpen = !sortOpen"
               >
-                <span>Цена (по {{ sortAsc ? 'возрастанию' : 'убыванию' }})</span>
+                <span>{{ sortLabel }}</span>
                 <svg class="catalog-sort__chevron" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="M7 4.5L12.5 10L7 15.5" stroke="currentColor" stroke-width="1.4" />
                 </svg>
@@ -64,10 +64,22 @@
                   <button
                     type="button"
                     class="catalog-sort__option"
-                    :class="{ 'is-current': sortAsc }"
+                    :class="{ 'is-current': sortMode === 'date' }"
                     role="option"
-                    :aria-selected="sortAsc"
-                    @click="chooseSort(true)"
+                    :aria-selected="sortMode === 'date'"
+                    @click="chooseSort('date')"
+                  >
+                    По дате добавления
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="catalog-sort__option"
+                    :class="{ 'is-current': sortMode === 'asc' }"
+                    role="option"
+                    :aria-selected="sortMode === 'asc'"
+                    @click="chooseSort('asc')"
                   >
                     Цена (по возрастанию)
                   </button>
@@ -76,10 +88,10 @@
                   <button
                     type="button"
                     class="catalog-sort__option"
-                    :class="{ 'is-current': !sortAsc }"
+                    :class="{ 'is-current': sortMode === 'desc' }"
                     role="option"
-                    :aria-selected="!sortAsc"
-                    @click="chooseSort(false)"
+                    :aria-selected="sortMode === 'desc'"
+                    @click="chooseSort('desc')"
                   >
                     Цена (по убыванию)
                   </button>
@@ -105,11 +117,11 @@
             :initial="emptyMotion.initial"
             :visibleOnce="emptyMotion.visibleOnce"
           >
-            <template v-if="priceLimit < 20000">
+            <template v-if="priceLimit < 200000">
               <p class="catalog-page__empty-range">0 — {{ formatPrice(priceLimit) }}</p>
               <h2>В этом диапазоне цен ничего нет</h2>
               <p class="catalog-page__empty-note">Сдвиньте ползунок вправо или верните весь диапазон, чтобы увидеть товары раздела.</p>
-              <button type="button" @click="maxPrice = 20000">Сбросить цену</button>
+              <button type="button" @click="maxPrice = 200000">Сбросить цену</button>
             </template>
             <h2 v-else>В этом разделе пока нет товаров</h2>
           </div>
@@ -192,10 +204,17 @@ const emptyMotion = useReveal(200)
 const pagerMotion = useReveal(120)
 
 const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
-const maxPrice = ref(20000)
-const priceLimit = ref(20000)
-const sortAsc = ref(true)
+const maxPrice = ref(200000)
+const priceLimit = ref(200000)
+const sortMode = ref('date')
 const sortOpen = ref(false)
+const sortLabel = computed(() => {
+  if (sortMode.value === 'asc')
+    return 'Цена (по возрастанию)'
+  if (sortMode.value === 'desc')
+    return 'Цена (по убыванию)'
+  return 'По дате добавления'
+})
 const sortRoot = ref(null)
 const page = ref(1)
 const perPage = 6
@@ -212,13 +231,17 @@ watch(maxPrice, (value) => {
   }, 300)
 })
 
-watch([sortAsc, priceLimit, () => props.current], () => {
+watch([sortMode, priceLimit, () => props.current], () => {
   page.value = 1
   sortOpen.value = false
 }, { flush: 'sync' })
 
 const query = computed(() => ({
-  sort: sortAsc.value ? 'current_price_rub:asc' : 'current_price_rub:desc',
+  sort: sortMode.value === 'asc'
+    ? 'current_price_rub:asc'
+    : sortMode.value === 'desc'
+      ? 'current_price_rub:desc'
+      : 'createdAt:desc',
   'pagination[page]': page.value,
   'pagination[pageSize]': perPage,
   'filters[current_price_rub][$lte]': priceLimit.value,
@@ -250,13 +273,14 @@ const items = computed(() => {
     oldPrice: item.old_price_rub || null,
     isNew: Boolean(item.publishedAt) && new Date(item.publishedAt) >= monthAgo,
     image: mediaUrl(item.small_image_for_cart),
+    inStock: item.in_stock !== false,
   }))
 })
 
 const pageCount = computed(() => data.value?.meta?.pagination?.pageCount || 0)
 
-function chooseSort(asc) {
-  sortAsc.value = asc
+function chooseSort(mode) {
+  sortMode.value = mode
   sortOpen.value = false
 }
 

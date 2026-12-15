@@ -109,7 +109,7 @@
           <div class="product-info__top">
             <div class="product-info__heading">
               <h1>{{ product.title }}</h1>
-              <p class="product-info__sku">Артикул:{{ product.sku }}</p>
+              <p v-if="product.sku" class="product-info__sku">Артикул: {{ product.sku }}</p>
             </div>
             <p class="product-info__price" :class="{ 'product-info__price--sale': product.oldPrice }">
               <s v-if="product.oldPrice">{{ formatPrice(product.oldPrice) }}</s>
@@ -174,6 +174,15 @@
             </div>
 
             <button
+              v-if="!product.inStock"
+              type="button"
+              class="product-cart is-out"
+              disabled
+            >
+              Нет в наличии
+            </button>
+            <button
+              v-else
               type="button"
               class="product-cart"
               :class="{ 'is-added': inCart }"
@@ -270,6 +279,7 @@ const { data } = await useFetch(siteUrl ? `${siteUrl}/api/products` : null, {
     'populate[colors_list]': true,
     'populate[products_categories]': true,
     'populate[recomends_products][populate][0]': 'small_image_for_cart',
+    'populate[Seo][populate]': '*',
   },
 })
 
@@ -293,7 +303,7 @@ const product = {
   id: raw.documentId || raw.id,
   slug: raw.slug,
   title: raw.title,
-  sku: raw.article,
+  sku: raw.article || '',
   price: raw.current_price_rub,
   oldPrice: raw.old_price_rub || null,
   image: mediaUrl(raw.small_image_for_cart),
@@ -303,6 +313,7 @@ const product = {
   description: raw.description ? marked.parse(raw.description, { async: false, gfm: true, breaks: true }) : '',
   categorySlug: category?.slug || '',
   categoryTitle: category?.title || '',
+  inStock: raw.in_stock !== false,
 }
 
 const inCart = computed(() => has(product))
@@ -315,6 +326,7 @@ const alsoSlides = (raw.recomends_products || []).map(item => ({
   oldPrice: item.old_price_rub || null,
   isNew: Boolean(item.publishedAt) && new Date(item.publishedAt) >= monthAgo,
   image: mediaUrl(item.small_image_for_cart),
+  inStock: item.in_stock !== false,
 }))
 
 function changeQty(delta) {
@@ -448,5 +460,35 @@ onMounted(bindGallery)
 onBeforeUnmount(async () => {
   const Fancybox = await loadFancybox()
   Fancybox.close(true)
+})
+
+const seo = raw.Seo || null
+
+useSeoMeta({
+  title: seo?.seo_title || undefined,
+  description: seo?.seo_description || undefined,
+  keywords: seo?.seo_keywords || undefined,
+  robots: seo?.robots || undefined,
+  ogTitle: seo?.og_title || undefined,
+  ogDescription: seo?.og_description || undefined,
+  ogImage: mediaUrl(seo?.og_image) || undefined,
+  ogImageAlt: seo?.og_image_alt || undefined,
+  ogType: seo?.og_type || undefined,
+  ogUrl: seo?.og_url || undefined,
+  twitterCard: seo?.twitter_card || undefined,
+  twitterTitle: seo?.twitter_title || undefined,
+  twitterDescription: seo?.twitter_description || undefined,
+  twitterImage: mediaUrl(seo?.twitter_image) || undefined,
+})
+
+useHead(() => {
+  if (!seo)
+    return {}
+  const link = seo.canonical_url ? [{ rel: 'canonical', href: seo.canonical_url }] : []
+  const structured = seo.structured_data
+  const script = structured
+    ? [{ type: 'application/ld+json', innerHTML: typeof structured === 'string' ? structured : JSON.stringify(structured) }]
+    : []
+  return { link, script }
 })
 </script>

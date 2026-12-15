@@ -108,7 +108,7 @@ const props = defineProps({
   },
 })
 
-const priceMax = 20000
+const priceMax = 200000
 const maxPrice = defineModel({ type: Number, default: priceMax })
 const open = ref(false)
 const compact = ref(false)

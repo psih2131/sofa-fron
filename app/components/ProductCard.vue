@@ -22,6 +22,15 @@
       <template v-else>{{ formatPrice(product.price) }}</template>
     </p>
     <button
+      v-if="product.inStock === false"
+      type="button"
+      class="product-card__cart is-out"
+      disabled
+    >
+      Нет в наличии
+    </button>
+    <button
+      v-else
       type="button"
       class="product-card__cart"
       :class="{ 'is-added': added }"

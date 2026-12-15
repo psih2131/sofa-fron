@@ -1,5 +1,5 @@
 <template>
-  <section class="where" id="where">
+  <section v-if="showVk || showInstagram" class="where" id="where">
     <div class="container">
       <h2
         class="sec-title sec-title--center"
@@ -18,11 +18,11 @@
           <p>Следите за нашими акциями и обновлениями</p>
         </div>
         <div class="where__links">
-          <a
+          <component
+            :is="linkTag(vk.href)"
+            v-if="showVk"
             class="where__card"
-            href="https://vk.com"
-            target="_blank"
-            rel="noopener noreferrer"
+            v-bind="linkAttrs(vk.href)"
             v-motion
             :initial="cardMotions[0].initial"
             :visibleOnce="cardMotions[0].visibleOnce"
@@ -31,15 +31,15 @@
               <span class="where__name">ВКонтакте</span>
               <i />
             </span>
-            <span class="where__photo">
-              <img src="~/assets/images/vk-img.jpg" alt="ВКонтакте">
+            <span v-if="vk.image" class="where__photo">
+              <img :src="vk.image" alt="ВКонтакте">
             </span>
-          </a>
-          <a
+          </component>
+          <component
+            :is="linkTag(instagram.href)"
+            v-if="showInstagram"
             class="where__card where__card--ig"
-            href="https://instagram.com"
-            target="_blank"
-            rel="noopener noreferrer"
+            v-bind="linkAttrs(instagram.href)"
             v-motion
             :initial="cardMotions[1].initial"
             :visibleOnce="cardMotions[1].visibleOnce"
@@ -51,10 +51,10 @@
                 <small>*Сервис компании Meta, деятельность которой признана экстремистской и запрещена в России</small>
               </span>
             </span>
-            <span class="where__photo">
-              <img src="~/assets/images/instagram-img.jpg" alt="Instagram">
+            <span v-if="instagram.image" class="where__photo">
+              <img :src="instagram.image" alt="Instagram">
             </span>
-          </a>
+          </component>
         </div>
       </div>
     </div>
@@ -62,7 +62,41 @@
 </template>
 
 <script setup>
+const props = defineProps({
+  vk: {
+    type: Object,
+    default: () => ({ href: '', image: '' }),
+  },
+  instagram: {
+    type: Object,
+    default: () => ({ href: '', image: '' }),
+  },
+})
+
 const titleMotion = useReveal()
 const leadMotion = useReveal(100)
 const cardMotions = [0, 1].map(index => useReveal(180 + index * 140))
+
+const showVk = computed(() => Boolean(props.vk?.href || props.vk?.image))
+const showInstagram = computed(() => Boolean(props.instagram?.href || props.instagram?.image))
+
+function isExternal(link) {
+  return /^https?:\/\//i.test(link || '')
+}
+
+const Link = resolveComponent('NuxtLink')
+
+function linkTag(link) {
+  if (!link)
+    return 'div'
+  return isExternal(link) ? 'a' : Link
+}
+
+function linkAttrs(link) {
+  if (!link)
+    return {}
+  if (isExternal(link))
+    return { href: link, target: '_blank', rel: 'noopener noreferrer' }
+  return { to: link }
+}
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <section class="why" id="why">
+  <section v-if="items.length" class="why" id="why">
     <div class="container">
       <h2
         class="sec-title sec-title--center"
@@ -22,9 +22,9 @@
           <div class="why__copy">
             <div>
               <p class="why__num">{{ item.num }}</p>
-              <h3>{{ item.title }}</h3>
+              <h3 v-if="item.title">{{ item.title }}</h3>
             </div>
-            <p>{{ item.text }}</p>
+            <p v-if="item.text">{{ item.text }}</p>
           </div>
           <NuxtLink v-if="item.catalog" to="/categories" class="why__catalog">
             <span class="why__catalog-top">
@@ -49,39 +49,13 @@
 </template>
 
 <script setup>
-import who1 from '~/assets/images/who-1.jpg'
-import who2 from '~/assets/images/who-2.jpg'
-import who3 from '~/assets/images/who-3.jpg'
-
-const items = [
-  {
-    num: '01',
-    title: 'Собственное производство',
-    text: 'Контролируем каждый этап — от выбора материалов до сборки готовой мебели.',
-    image: who1,
+const props = defineProps({
+  items: {
+    type: Array,
+    default: () => [],
   },
-  {
-    num: '02',
-    title: 'Качественные материалы',
-    text: 'Используем только качественные материалы и фурнитуру от проверенных производителей, чтобы мебель служила долго и сохраняла свой внешний вид',
-    image: who2,
-  },
-  {
-    num: '03',
-    title: 'Индивидуальная упаковка',
-    text: 'Благодаря качественной упаковке из трехслойного гофрокартона мы обеспечиваем более безопасную транспортировку и хранение без риска повреждения изделия',
-    image: who3,
-    flip: true,
-  },
-  {
-    num: '04',
-    title: 'Соблюдаем сроки',
-    text: 'Чётко планируем производство и придерживаемся согласованных сроков изготовления и доставки.',
-    catalog: true,
-    flip: true,
-  },
-]
+})
 
 const reveal = useReveal()
-const itemMotions = items.map((_, index) => useReveal(120 + index * 100))
+const itemMotions = props.items.map((_, index) => useReveal(120 + index * 100))
 </script>

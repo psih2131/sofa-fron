@@ -1,5 +1,5 @@
 <template>
-  <section class="sale" id="sale">
+  <section v-if="products.length" class="sale" id="sale">
     <div class="container">
       <h2
         class="sec-title sec-title--center"
@@ -7,25 +7,36 @@
         :initial="titleMotion.initial"
         :visibleOnce="titleMotion.visibleOnce"
       >РАСПРОДАЖА</h2>
-      <ClientOnly>
-        <swiper-container
-          :ref="setupSale"
-          class="sale__slider"
-          init="false"
-        >
-          <swiper-slide v-for="(item, index) in products" :key="item.slug">
-            <div
-              v-motion
-              :initial="cardMotions[index].initial"
-              :visibleOnce="cardMotions[index].visibleOnce"
-            >
-              <HomeSaleCard :product="item" />
-            </div>
-          </swiper-slide>
-        </swiper-container>
-      </ClientOnly>
+      <div class="sale__slider-wrap">
+        <ClientOnly>
+          <swiper-container
+            :ref="setupSale"
+            class="sale__slider"
+            init="false"
+          >
+            <swiper-slide v-for="(item, index) in products" :key="item.slug">
+              <div
+                v-motion
+                :initial="cardMotions[index].initial"
+                :visibleOnce="cardMotions[index].visibleOnce"
+              >
+                <HomeSaleCard :product="item" />
+              </div>
+            </swiper-slide>
+          </swiper-container>
+        </ClientOnly>
+        <button type="button" class="sale__arrow sale__arrow--prev" aria-label="Предыдущие товары" @click="slideSale(-1)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M7 4.5L12.5 10L7 15.5" stroke="currentColor" stroke-width="1.4" />
+          </svg>
+        </button>
+        <button type="button" class="sale__arrow sale__arrow--next" aria-label="Следующие товары" @click="slideSale(1)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M7 4.5L12.5 10L7 15.5" stroke="currentColor" stroke-width="1.4" />
+          </svg>
+        </button>
+      </div>
       <HomeSliderNav pager="sale__pagination" @slide="slideSale" />
-      <HomeSliderLine :slider="saleRef" />
       <NuxtLink
         to="/categories/sale"
         class="btn btn--olive sale__cta"
@@ -41,7 +52,12 @@
 </template>
 
 <script setup>
-import saleImage from '~/assets/images/sale.jpg'
+const props = defineProps({
+  products: {
+    type: Array,
+    default: () => [],
+  },
+})
 
 const saleRef = ref(null)
 
@@ -54,7 +70,8 @@ function setupSale(el) {
       spaceBetween: 20,
       speed: 500,
       grabCursor: true,
-      watchOverflow: true,
+      loop: props.products.length > 3,
+      watchOverflow: false,
       pagination: { el: '.sale__pagination', clickable: true },
     })
     el.initialize()
@@ -69,15 +86,7 @@ function slideSale(direction) {
   else swiper.slideNext()
 }
 
-const products = ['klassik', 'tumba-2', 'tumba-3', 'tumba-4'].map(slug => ({
-  slug,
-  name: 'Тумба',
-  image: saleImage,
-  price: '10 500',
-  oldPrice: '12 300',
-}))
-
 const titleMotion = useReveal()
-const cardMotions = products.map((_, index) => useReveal(120 + index * 130))
-const ctaMotion = useReveal(120 + products.length * 130)
+const cardMotions = props.products.map((_, index) => useReveal(120 + index * 130))
+const ctaMotion = useReveal(120 + props.products.length * 130)
 </script>

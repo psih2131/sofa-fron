@@ -6,6 +6,7 @@ export async function useDocs() {
     query: {
       sort: 'id:asc',
       pagination: { pageSize: 100 },
+      'populate[Seo][populate]': '*',
     },
   })
 
