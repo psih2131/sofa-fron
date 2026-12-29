@@ -8,8 +8,8 @@
         </div>
         <div class="cookie__actions">
           
-          <button type="button" class="cookie__btn cookie__btn--decline" @click="dismiss">Отклонить</button>
-          <button type="button" class="cookie__btn cookie__btn--accept" @click="dismiss">Принять</button>
+          <button type="button" class="cookie__btn cookie__btn--decline" @click="decline">Отклонить</button>
+          <button type="button" class="cookie__btn cookie__btn--accept" @click="accept">Принять</button>
         </div>
       </div>
     </aside>
@@ -33,13 +33,20 @@ const text = widget?.text
 const visible = ref(false)
 const storageKey = 'cookie-consent'
 
-function dismiss() {
-  sessionStorage.setItem(storageKey, '1')
+function accept() {
+  sessionStorage.setItem(storageKey, 'accepted')
+  visible.value = false
+  window.dispatchEvent(new Event('cookie-consent-accepted'))
+}
+
+function decline() {
+  sessionStorage.setItem(storageKey, 'declined')
   visible.value = false
 }
 
 onMounted(() => {
-  if ((title || text) && sessionStorage.getItem(storageKey) !== '1')
+  const consent = sessionStorage.getItem(storageKey)
+  if ((title || text) && consent !== 'accepted' && consent !== 'declined')
     visible.value = true
 })
 </script>
