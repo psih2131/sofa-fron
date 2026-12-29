@@ -7,6 +7,7 @@
           <div v-if="text" class="cookie__text" v-html="text" />
         </div>
         <div class="cookie__actions">
+          
           <button type="button" class="cookie__btn cookie__btn--decline" @click="dismiss">Отклонить</button>
           <button type="button" class="cookie__btn cookie__btn--accept" @click="dismiss">Принять</button>
         </div>
