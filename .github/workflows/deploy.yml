@@ -25,5 +25,5 @@ jobs:
             npm run build
             export PORT=3000
             export HOST=0.0.0.0
-            pm2 describe sofa-nuxt >/dev/null 2>&1 && pm2 restart sofa-nuxt --update-env || pm2 start .output/server/index.mjs --name sofa-nuxt --update-env
+            pm2 describe sofa-front >/dev/null 2>&1 && pm2 restart sofa-front --update-env || pm2 start .output/server/index.mjs --name sofa-front --update-env
             pm2 save
